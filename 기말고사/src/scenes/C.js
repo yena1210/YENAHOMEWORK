@@ -431,6 +431,7 @@ export class SceneC {
       // 손을 위에서 아래로 내리는 만큼 (옆으로 크게 움직이면 안 셈 → 책장 넘기기와 구분)
       if (!m.tk) m.tk = new Tuck(C.tuckDist);
       m.tuck += m.tk.update(hand);
+      if (!m.auto && m.tuck > C.tuckGo) m.auto = 'hand';   // 한 번 분명하게 내리면 나머지는 저절로 끝까지 덮임
     }
   }
 
@@ -475,6 +476,7 @@ export class SceneC {
     }
     if (md === 'treasure') {
       // 손이 보물에 가까울수록 반짝임이 커짐 → 가까이 머물면 상자가 쑥 → 주먹 쥐었다 펴면(또는 손바닥을 한참 펴면) 열림
+      if (!m.spot && !this.settled()) return;
       if (!m.spot) {   // 보물 자리: 주인공·친구와 떨어진 곳 (동물 뒤에 가려지지 않게)
         const busy = [this.heroPat && this.heroPat.x, this.friendAt].filter((v) => v != null);
         const cand = [.26, .36, .46, .56, .66, .76].map((f) => W * f);
@@ -523,10 +525,14 @@ export class SceneC {
     }
     if (md === 'igloo') {
       // 반짝이는 자리에 손을 잠깐 대면 얼음 블록 한 줄이 쌓임 (아래 줄부터) → 다 쌓으면 이글루
+      if (!m.ig && !this.settled()) return;   // 동물들이 이 쪽에서 자리를 잡은 뒤에 고름 (걸어 들어오는 중이면 겹침)
       if (!m.ig) {
         const busy = [this.heroPat && this.heroPat.x, this.friendAt].filter((v) => v != null);
-        const cand = [.36, .5, .64].map((f) => W * f);
-        cand.sort((a2, b2) => Math.min(...busy.map((v) => Math.abs(v - b2)), 1e9) - Math.min(...busy.map((v) => Math.abs(v - a2)), 1e9));
+        // 화면에 다 보이는 자리 중에서 (카메라가 확대·이동해도 이글루가 잘리지 않게) 동물과 가장 먼 곳
+        const v = this.view, sx = (x) => v ? ((x - W / 2) * v.z + v.cam.x + W / 2) / W : x / W;
+        let cand = [.24, .3, .36, .43, .5, .57, .64, .7, .76].map((f) => W * f).filter((x) => sx(x) > .24 && sx(x) < .76);
+        if (!cand.length) cand = [W * .5];
+        cand.sort((a2, b2) => Math.min(...busy.map((q) => Math.abs(q - b2)), 1e9) - Math.min(...busy.map((q) => Math.abs(q - a2)), 1e9));
         m.ig = { x: cand[0], y: G - 6, w: 560, k: 0, at: [], dw: 0 };
       }
       const ig = m.ig, h = ig.w * .76, n = P.n;
@@ -594,6 +600,9 @@ export class SceneC {
     }
     p.noTint();
   }
+
+  // 동물들이 이 쪽에서 자리를 잡았나 (주인공이 걸어 들어와 멈춘 뒤)
+  settled() { return this.heroPat && this.heroPat.page === this.page && this.turn === 0 && this.now - (this.heroMoveAt || 0) > C.settleSec; }
 
   // 손 놀이 준비 (안개 조각·반딧불 자리 등). 그 쪽이 그려지는 순간 바로 → 배경과 같이 나타남
   initPlay(md) {
@@ -718,7 +727,12 @@ export class SceneC {
         if (f > 0) p.image(im, ig.x - w / 2, ig.y - h * f, w, h * f, 0, im.height * (1 - f), im.width, im.height * f);
       } else if (ig.k < n && ig.spot) {
         const pl = .7 + .3 * Math.sin(T * 4);
-        p.tint(235, 248, 255, 220 * pl); p.image(dot, ig.spot[0] - 80 * pl, ig.spot[1] - 50 * pl, 160 * pl, 100 * pl);
+        // 눈 위에서도 보이게: 따뜻한 금빛 + 맥박처럼 퍼지는 고리
+        const [sx, sy] = ig.spot, rr = (T * .8) % 1;
+        p.tint(70, 50, 30, 55); p.image(dot, sx - 110, sy - 72, 220, 144);   // 흰 눈 위에서도 또렷하게: 옅은 그늘 한 겹
+        p.tint(255, 206, 110, 150 * (1 - rr)); p.image(dot, sx - 120 * (.5 + rr), sy - 80 * (.5 + rr), 240 * (.5 + rr), 160 * (.5 + rr));
+        p.tint(255, 214, 130, 170 + 60 * pl); p.image(dot, sx - 70, sy - 46, 140, 92);
+        p.tint(255, 248, 215, 230); p.image(dot, sx - 22, sy - 15, 44, 30);
       }
     }
     if (md === 'pat' && m.hearts) {
@@ -1182,7 +1196,7 @@ export class SceneC {
     this.handInput(dt);
     const pgm = this.pages[this.page];
     if (pgm.blanket && !this.mode.done && this.turn === 0) {
-      if (this.mode.auto) this.mode.tuck += dt / 3;
+      if (this.mode.auto) this.mode.tuck += dt / (this.mode.auto === 'hand' ? C.tuckFinish : 3);
       if (this.mode.tuck >= 1) {
         this.mode.tuck = 1; this.mode.done = true; this.mode.t = T;
         if (this.page === this.pages.length - 1) setTimeout(() => this.finish(), 1200);   // 다 덮으면 바로 잘 자
@@ -1324,7 +1338,8 @@ export class SceneC {
       }
       H1.x = x; H1.y = y; H1.flip = false;
     }
-    this.heroPat = { x: H1.x, y: H1.y, w: hs, h: hh };
+    if (!this.heroPat || this.heroPat.page !== this.page || Math.abs(H1.x - this.heroPat.x) > 1.5) this.heroMoveAt = this.now;   // 주인공이 마지막으로 움직인 때
+    this.heroPat = { x: H1.x, y: H1.y, w: hs, h: hh, page: this.page };
     this.friendAt = F0.alpha ? F0.x : null;
     // 쓰다듬기가 끝나면 주인공이 기뻐서 깡충
     // 손바닥이 닿아 있는 동안: 눈을 감듯 고개를 숙이고 살짝 몸을 기댐

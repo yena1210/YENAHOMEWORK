@@ -289,7 +289,17 @@ export class SceneD {
       const hs = (Math.hypot(a[9][0] - a[0][0], a[9][1] - a[0][1]) + Math.hypot(b[9][0] - b[0][0], b[9][1] - b[0][1])) / 2;
       two = Math.hypot(a[9][0] - b[9][0], a[9][1] - b[9][1]) < hs * config.gesture.twoK;
     }
-    this.raise = two ? this.raise + dt : 0;
+    // 다시 보기는 두 손을 모은 채 가만히 있을 때만 (이불 덮듯 손을 내리는 중이거나, 화면 아래쪽에 모인 손은 아님)
+    if (two) {
+      const [a, b] = vis.map((q) => q.kp);
+      const mid = [(a[0][0] + b[0][0]) / 2, (a[0][1] + b[0][1]) / 2];
+      // 0.3초 동안 얼마나 움직였나 (카메라는 1초에 15번쯤만 새 위치를 주므로 프레임 사이가 아니라 시간으로)
+      this.mids = (this.mids || []).filter((q) => this.now - q[0] < .3);
+      this.mids.push([this.now, ...mid]);
+      const moved = Math.hypot(mid[0] - this.mids[0][1], mid[1] - this.mids[0][2]);
+      const tucking = this.fresh && this.tk && this.tk.got > .04;
+      if (moved > .04 || mid[1] > .72 || tucking) this.raise = 0; else this.raise += dt;
+    } else { this.raise = 0; this.mids = []; }
     if (this.raise > K.raiseSec) { this.raise = 0; this.replay(); }
     if (two) { this.swipe = []; return; }
     // 넘기기: 한 손이 한 방향으로 이어서 크게. 손을 왼쪽으로 → 다음 카드, 오른쪽으로 → 앞 카드
@@ -315,7 +325,7 @@ export class SceneD {
       if (!this.tk) this.tk = new Tuck(config.story.tuckDist);
       const ok = h && h.kp && h.fade > .5;
       this.tuck = (this.tuck || 0) + this.tk.update(ok ? [(h.kp[0][0] + h.kp[9][0]) / 2, (h.kp[0][1] + h.kp[9][1]) / 2] : null);
-      if (this.tuck >= 1) this.closeBook();
+      if (this.tuck >= K.closeTuck) this.closeBook();   // 한 번 쭉 내리면 (화면 높이의 약 19%)
       else if (this.tk.got === 0) this.tuck = 0;
     }
     // 새로 실린 날: 손대지 않고 한참 있으면 덮음
