@@ -73,10 +73,9 @@ export class SceneD {
     this.place();
     this.root.classList.remove('leaving');
     this.root.classList.add('on');
-    if (this.fresh) {
-      this.root.classList.add('fresh'); setTimeout(() => sfx.stamp(), 1650); this.idle = 0;
-      this.root.insertAdjacentHTML('beforeend', `<p class="close-hint">${K.closeHint}</p>`);
-    }
+    if (this.fresh) { this.root.classList.add('fresh'); setTimeout(() => sfx.stamp(), 1650); this.idle = 0; }
+    // 아래 안내: 넘기는 법 (손으로 한 번 넘기면 사라짐) + 새로 실린 날은 덮는 법
+    this.root.insertAdjacentHTML('beforeend', `<p class="close-hint"><span class="nav">${K.navHint}</span>${this.fresh ? `<br>${K.closeHint}` : ''}</p>`);
 
     // 입력
     this.onKey = (e) => {
@@ -311,6 +310,7 @@ export class SceneD {
       // 넘긴 손이 제자리로 돌아오는 움직임은 반대쪽 넘기기로 세지 않음
       if (dir !== this.lastDir && this.now - (this.lastAt || -9) < K.backSec) return;
       this.cool = K.swipeCool; this.lastDir = dir; this.lastAt = this.now;
+      const nav = this.root.querySelector('.close-hint .nav'); if (nav) nav.classList.add('gone');   // 넘기는 법을 알았으니 안내를 감춤
       this.go(this.i + dir);
       this.idle = 0;
     }

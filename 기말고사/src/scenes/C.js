@@ -21,6 +21,7 @@ const DIR = 'assets/processed/story/';
 const W = 1920, H = 1080;
 const C = config.story;
 const ease = (x) => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+let handTurns = 0;   // 이번에 손으로 책장을 넘긴 횟수 (넘기기 안내를 언제까지 보여 줄지)
 const step12 = (t) => Math.floor(t * 12) / 12;    // 캐릭터는 12fps 스톱모션
 const ANIM = params.anim || config.story.anim || 'puppet';   // 동물 움직임: rig(다리·고개를 사진에서 돌림) | puppet(종이 인형)
 const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
@@ -1023,7 +1024,8 @@ export class SceneC {
     const md = this.modeOf(pg), open = md && !this.mode.done;
     const hint = this.page === this.J && !this.bloom ? `<small>${C.paintHint}</small>`
       : pg.pro === 'friend' && !this.made ? `<small>${C.friendHint}${C.friendHintSolo}</small>`
-      : open ? `<small>${md === 'treasure' && this.mode.tFound ? C.hints.treasureOpen : C.hints[md]}</small>` : '';
+      : open ? `<small>${md === 'treasure' && this.mode.tFound ? C.hints.treasureOpen : C.hints[md]}</small>`
+      : !pg.join && this.page >= this.J && handTurns < C.turnHintUntil ? `<small>${C.turnHint}</small>` : '';   // 아직 손으로 넘겨 본 적이 없으면: 넘기는 법
     // 아래 글 띠 (기본)
     if (!C.floatText) {
       el.className = pg.title ? 'title' : '';
@@ -1170,11 +1172,12 @@ export class SceneC {
     // 넘기기에 쓸 손: 두 손이 보이면 직전에 따라가던 손 (주된 손이 바뀌어도 같은 손을 따라감)
     const w = swipeHand(inp.visible(.5), this.swipe, h).kp[0];
     // 책장 넘기기: 한 손이 한 방향으로 이어서, 옆으로 빠르고 크게 (세로로는 거의 안 움직임: 이불 덮기·손 들기와 구분)
-    const sw = swipeOf(this.swipe, this.now, w, C.swipeSec, C.swipeDist, .5);
+    const sw = swipeOf(this.swipe, this.now, w, C.swipeSec, C.swipeDist, C.swipeFlat);
     if (this.cool > 0) return;
     if (sw) {
       this.cool = 2.2;
       this.swipe = [];
+      handTurns++;   // 손으로 넘겨 봤으면 넘기기 안내를 줄여 감
       this.next();   // 손이 돌아오는 움직임에 뒤로 넘어가지 않게, 손짓은 늘 다음 쪽
     }
   }

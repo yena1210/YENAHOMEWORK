@@ -131,6 +131,9 @@
   margin: 0; text-align: center; font: 400 calc(var(--u) * 1.05) "Noto Serif KR", serif; letter-spacing: .16em;
   color: rgba(239, 228, 204, .7); opacity: 0; animation: hintIn 1.5s 3s forwards; pointer-events: none; }
 @keyframes hintIn { to { opacity: 1; } }
+#dogam .close-hint { line-height: 1.9; }
+#dogam .close-hint .nav { transition: opacity .8s; }
+#dogam .close-hint .nav.gone { opacity: 0; }
 #dogam.closing .close-hint { transition: opacity 1s; opacity: 0 !important; animation: none; }
 
 /* 손 그림자 동그라미: 웹캠에 손이 잡힌 자리 */
