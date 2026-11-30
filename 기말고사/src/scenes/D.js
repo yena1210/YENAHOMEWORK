@@ -119,11 +119,7 @@ export class SceneD {
     this.root.appendChild(night);
     setTimeout(() => night.classList.add('on'), 2200);
     setTimeout(() => night.classList.add('out'), 6200);
-    setTimeout(() => {
-      const back = () => { window.removeEventListener('keydown', back); window.removeEventListener('pointerdown', back); this.onExit && this.onExit(); };
-      window.addEventListener('keydown', back);
-      window.addEventListener('pointerdown', back);
-    }, 7500);
+    setTimeout(() => this.onExit && this.onExit(), 7500);   // "잘 자요" 뒤 바로 처음(타이틀) 화면으로
   }
 
   dispose() {

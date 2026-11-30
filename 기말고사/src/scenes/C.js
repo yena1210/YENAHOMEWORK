@@ -1719,7 +1719,7 @@ export class SceneC {
     sh.setUniform('uHandTex', this.fbH);
     // 등불: 어둠 세기(찾으면 걷힘), 손 자리, 찾은 것들의 빛
     const mo = this.mode;
-    const lampK = pg.lamp && this.turn === 0 ? (mo.done ? 1 - ease((this.now - mo.t) / 1.6) : Math.min(1, (this.now - this.t0) / .8)) : 0;
+    const lampK = pg.lamp && this.turn === 0 ? (mo.done ? 1 - ease((this.now - mo.t) / 1.6) : 1) : 0;   // 쪽이 열릴 때부터 어둡게 (밝았다 어두워지지 않게)
     const lh = mo.lamp || [-2, -2];
     sh.setUniform('uLamp', [lh[0], lh[1], lampK, C.lampR]);
     sh.setUniform('uStar', this.starAt && this.turn === 0 ? [this.starAt[0], this.starAt[1], 1] : [0, 0, 0]);
