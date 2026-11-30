@@ -1,0 +1,153 @@
+/* 그림자 도감 (카드): 스탠드 불빛 아래 카드 한 장. 크림 종이, 갈색 먹, 붉은 점 하나 */
+#dogam {
+  --cream: #f3e8cc;
+  --ink: #3b2b1f;
+  --ink2: #806a55;
+  --hair: rgba(110, 80, 55, .45);
+  --red: #a9503b;
+  --u: min(1vw, calc(100vh * 16 / 9 / 100));
+  --slide: .45s;
+  --flipT: .6s;
+  position: fixed; inset: 0; pointer-events: none;
+  opacity: 0; transition: opacity 1.2s;
+  background: #0c0907;
+}
+/* 침대 옆 스탠드 불빛: 리넨 천 위에 따뜻한 빛이 동그랗게, 가장자리는 어둠으로 */
+#dogam .lamp { position: absolute; inset: 0; pointer-events: none;
+  background:
+    radial-gradient(52% 70% at 50% 46%, rgba(255, 190, 110, .32) 0%, rgba(170, 100, 45, .14) 44%, rgba(0, 0, 0, 0) 74%),
+    radial-gradient(120% 100% at 50% 45%, rgba(60, 42, 28, 1) 0%, rgba(26, 18, 12, 1) 60%, rgba(8, 6, 4, 1) 100%);
+}
+#dogam .lamp::after { content: ""; position: absolute; inset: 0; background: url("../assets/processed/tex_linen.webp"); background-size: 34vw;
+  mix-blend-mode: multiply; opacity: .55; }
+#dogam.on { opacity: 1; pointer-events: auto; }
+#dogam.leaving { opacity: 0; }
+
+/* ---------- 카드 줄 ---------- */
+#dogam .deck { position: absolute; inset: 0; perspective: calc(var(--u) * 220); }
+#dogam .card {
+  --w: calc(var(--u) * 25); --h: calc(var(--u) * 36);
+  position: absolute; left: 50%; top: 48%; width: var(--w); height: var(--h);
+  margin: calc(var(--h) / -2) 0 0 calc(var(--w) / -2);
+  /* 일자로 나란히: 같은 높이, 기울기 없이, 겹치지 않게 고른 간격. 가운데만 조금 크게 */
+  transform: translateX(calc(var(--x, 0) * var(--u))) scale(var(--s, 1));
+  transition: transform var(--slide) cubic-bezier(.25,.8,.25,1), opacity var(--slide), filter var(--slide);
+  cursor: pointer;
+}
+#dogam .card .inner { position: absolute; inset: 0; transform-style: preserve-3d; transition: transform var(--flipT) cubic-bezier(.4,.1,.2,1); }
+#dogam .face {
+  position: absolute; inset: 0; box-sizing: border-box; overflow: hidden;
+  backface-visibility: hidden; -webkit-backface-visibility: hidden;
+  border-radius: calc(var(--u) * .9);
+  background-color: var(--cream);
+  background-image: radial-gradient(130% 100% at 50% 35%, rgba(255,250,236,.6), rgba(196,166,120,.24));
+  color: var(--ink); font-family: "Noto Serif KR", serif;
+  box-shadow: 0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(0,0,0,.55), 0 calc(var(--u) * .2) calc(var(--u) * .5) rgba(0,0,0,.4);
+  display: flex; flex-direction: column; align-items: center;
+  padding: calc(var(--u) * 2.2) calc(var(--u) * 2);
+}
+#dogam .face::before { content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background: url("../assets/processed/tex_paper_cold.webp"); background-size: calc(var(--u) * 26); opacity: .09; mix-blend-mode: multiply; }
+#dogam .face > * { position: relative; z-index: 1; }
+#dogam .face.back { transform: rotateY(180deg); justify-content: center; }
+/* 옆 카드는 어두운 막 한 겹 (필터보다 가벼움) */
+#dogam .face::after { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit;
+  background: #140c06; opacity: 0; transition: opacity var(--slide); }
+#dogam .card:not(.center) .face::after { opacity: calc(1 - var(--dim, .7)); }
+#dogam .card.center .face { box-shadow: 0 calc(var(--u) * 2.4) calc(var(--u) * 4.5) rgba(0,0,0,.6), 0 calc(var(--u) * .3) calc(var(--u) * .6) rgba(0,0,0,.4); }
+
+/* ---------- 트레이딩 카드 조판 (색 하나의 카드, 가장자리만 한 톤 진하게 = 종이를 겹친 듯) ---------- */
+#dogam .face { --wc: #bfcc95; --wd: #8c9a62; --ink3: #3b2b1f;
+  background: var(--wc); background-image: radial-gradient(120% 90% at 50% 25%, rgba(255,255,255,.2), rgba(0,0,0,.05));
+  box-shadow: inset 0 0 0 calc(var(--u) * .45) var(--wd), 0 calc(var(--u) * 1.4) calc(var(--u) * 3) rgba(0,0,0,.55);
+  padding: calc(var(--u) * 1.5) calc(var(--u) * 1.6) calc(var(--u) * 1.2); justify-content: flex-start; gap: calc(var(--u) * 1.1); }
+#dogam .face[data-world="meadow"] { --wc: #c3cf9c; --wd: #97a66c; }
+#dogam .face[data-world="forest"] { --wc: #adbd94; --wd: #7c8c62; }
+#dogam .face[data-world="pond"] { --wc: #accabb; --wd: #789b8a; }
+#dogam .face[data-world="sea"] { --wc: #abc3d2; --wd: #7894a8; }
+#dogam .face[data-world="ice"] { --wc: #c6d5df; --wd: #94a9b8; }
+#dogam .face[data-world="moon"] { --wc: #b8b2d3; --wd: #847ea6; }
+#dogam .face[data-world="night"] { --wc: #3f4768; --wd: #2a3050; --ink3: #f2e4c4; }
+/* 위 한 줄: 왼쪽 사는 곳, 오른쪽 번호 (같은 기준선) */
+#dogam .hd { width: 100%; display: flex; justify-content: space-between; align-items: baseline; padding: 0 calc(var(--u) * .3); box-sizing: border-box; color: var(--ink3); }
+#dogam .hd span { font-size: calc(var(--u) * 1.25); letter-spacing: .3em; font-weight: 700; opacity: .8; }
+#dogam .hd .no { font: italic 600 calc(var(--u) * 1.5) "Cormorant Garamond", serif; letter-spacing: .04em; opacity: .85; }
+/* 그림 창: 크림 여백 + 가는 선 */
+#dogam .win { width: 100%; box-sizing: border-box; height: 50%; padding: calc(var(--u) * .7); border-radius: calc(var(--u) * .5); line-height: 0;
+  background: var(--cream); box-shadow: inset 0 0 0 1px rgba(60, 44, 30, .25); }
+#dogam .win canvas { width: 100%; height: 100%; object-fit: cover; border-radius: calc(var(--u) * .2); box-shadow: 0 0 0 1px rgba(60, 44, 30, .45); }
+#dogam .win.tall { height: 72%; }
+/* 이름 막대: 왼쪽 이름, 오른쪽 성격 */
+#dogam .bar { width: 100%; box-sizing: border-box; display: flex; justify-content: space-between; align-items: center;
+  padding: calc(var(--u) * .45) calc(var(--u) * 1.1); border-radius: 99px; background: var(--wd); color: #fbf4e2; }
+#dogam .bar b { font-weight: 700; font-size: calc(var(--u) * 1.1); letter-spacing: .16em; }
+#dogam .stamps { display: flex; align-items: center; }
+#dogam .st { display: flex; align-items: center; justify-content: center; opacity: calc(.35 + var(--ink) * .6); }
+#dogam .st svg { width: 64%; height: 64%; }
+#dogam .st.main { opacity: 1; }
+#dogam .bar .stamps { gap: calc(var(--u) * .15); }
+#dogam .bar .st { width: calc(var(--u) * 1.6); height: calc(var(--u) * 1.6); }
+#dogam .bar .st svg { fill: #fbf4e2; stroke: #fbf4e2; }
+#dogam .bar .st.main svg { fill: #fbf4e2; stroke: #fbf4e2; filter: drop-shadow(0 0 calc(var(--u) * .2) rgba(255, 240, 200, .9)); }
+/* 설명 상자: 이름표 뒤로 내어쓰기 */
+#dogam .info { width: 100%; box-sizing: border-box; flex: 1; padding: calc(var(--u) * 1) calc(var(--u) * 1.3); border-radius: calc(var(--u) * .5);
+  background: var(--cream); display: flex; flex-direction: column; justify-content: center; gap: calc(var(--u) * .55); }
+#dogam .info p { margin: 0; display: flex; font-size: calc(var(--u) * 1); letter-spacing: .04em; line-height: 1.45; color: var(--ink); }
+#dogam .info p span { flex: 0 0 3.6em; color: var(--ink2); font-size: .9em; }
+/* 아래 한 줄: 양옆 짧은 선 */
+#dogam .ft { display: flex; align-items: center; gap: calc(var(--u) * .7); font-size: calc(var(--u) * .85); letter-spacing: .12em; color: var(--ink3); opacity: .7; }
+#dogam .ft i { width: calc(var(--u) * 1.2); height: 1px; background: currentColor; }
+/* 새로 실림 도장 */
+#dogam .stamp { position: absolute !important; right: calc(var(--u) * 1.6); top: calc(var(--u) * 4); width: calc(var(--u) * 4.6); height: calc(var(--u) * 4.6); z-index: 4 !important;
+  border-radius: 50%; border: 3px double var(--red); color: var(--red); display: none; align-items: center; justify-content: center; text-align: center;
+  font: 700 calc(var(--u) * .9)/1.25 "Noto Serif KR", serif; letter-spacing: .1em; background: rgba(243,232,204,.9);
+  transform: rotate(-12deg); }
+#dogam.fresh .card.center .stamp { display: flex; animation: stampIn .5s 1.6s cubic-bezier(.3,1.6,.5,1) both; }
+@keyframes stampIn { from { transform: rotate(-12deg) scale(1.8); opacity: 0; } }
+#dogam.fresh .card.center { animation: cardIn 1.2s cubic-bezier(.2,.7,.2,1) both; }
+@keyframes cardIn { from { transform: translateY(calc(var(--u) * 6)) scale(.94); opacity: 0; } }
+
+/* ---------- 별자리 카드 ---------- */
+#dogam .sky .win { background: #1a2140; box-shadow: none; }
+#dogam .sky .note { flex: 1; margin: 0; display: flex; align-items: center; justify-content: center; text-align: center;
+  font-size: calc(var(--u) * 1.15); line-height: 1.9; letter-spacing: .06em; color: #f2e4c4; }
+
+@media (prefers-reduced-motion: reduce) {
+  #dogam { --slide: .01s; --flipT: .01s; }
+  #dogam.fresh .card.center { animation: none; }
+}
+
+/* ---------- 오늘 밤 끝: 카드가 천천히 가라앉아 어두워지고, 스탠드 불이 꺼짐 ---------- */
+#dogam.closing .deck { transition: transform 2.4s cubic-bezier(.4,0,.2,1), opacity 2.4s 1s, filter 2.4s; transform: translateY(3%) scale(.92); opacity: 0; filter: brightness(.5); }
+#dogam.closing .lamp { transition: opacity 3s 1.2s; opacity: 0; }
+#dogam .night-end { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; pointer-events: none; }
+#dogam .night-end p { margin: 0; font: 400 calc(var(--u) * 2.2) "Noto Serif KR", serif; letter-spacing: .4em; color: #efe4cc;
+  opacity: 0; transition: opacity 2s; text-shadow: 0 0 1.2em rgba(255, 220, 150, .35); }
+#dogam .night-end.on p { opacity: 1; }
+#dogam .night-end.out p { opacity: 0; transition: opacity 3s; }
+
+/* 새로 실린 날: 아래에 덮는 법 한 줄 */
+#dogam .close-hint { position: absolute; left: 0; right: 0; bottom: calc(min(100vh, 100vw * 9 / 16) * .035 + (100vh - min(100vh, 100vw * 9 / 16)) / 2);
+  margin: 0; text-align: center; font: 400 calc(var(--u) * 1.05) "Noto Serif KR", serif; letter-spacing: .16em;
+  color: rgba(239, 228, 204, .7); opacity: 0; animation: hintIn 1.5s 3s forwards; pointer-events: none; }
+@keyframes hintIn { to { opacity: 1; } }
+#dogam.closing .close-hint { transition: opacity 1s; opacity: 0 !important; animation: none; }
+
+/* 손 그림자 동그라미: 웹캠에 손이 잡힌 자리 */
+#dogam .hand-dot { position: fixed; left: 0; top: 0; width: 9vmin; height: 9vmin; border-radius: 50%; pointer-events: none; z-index: 30;
+  background: radial-gradient(circle, rgba(20, 16, 12, .55) 0%, rgba(20, 16, 12, .25) 45%, rgba(20, 16, 12, 0) 70%);
+  opacity: 0; transition: opacity .3s; }
+
+/* 처음으로: 16:9 화면 왼쪽 위 여백에 맞춘 작은 글자. 손 그림자를 올려 두면 앞의 가는 동그라미가 차오름 */
+#dogam .home { position: fixed; z-index: 25; display: flex; align-items: center; gap: .65em;
+  left: calc((100vw - min(100vw, 100vh * 16 / 9)) / 2 + var(--u) * 3.2); top: calc((100vh - min(100vh, 100vw * 9 / 16)) / 2 + var(--u) * 2.8);
+  padding: 0; border: 0; background: none; cursor: pointer;
+  color: rgba(239, 228, 204, .55); font: 400 calc(var(--u) * 1.15) "Noto Serif KR", serif; letter-spacing: .32em;
+  transition: color .3s; --hold: 0; }
+#dogam .home:hover, #dogam .home.near { color: rgba(243, 232, 208, .95); }
+#dogam .home svg { width: 1.5em; height: 1.5em; transform: rotate(-90deg); overflow: visible; }
+#dogam .home svg::before { content: none; }
+#dogam .home .ring { fill: none; stroke: currentColor; stroke-width: 1.6; opacity: .55; }
+#dogam .home .fill { fill: none; stroke: #e9c98a; stroke-width: 3; stroke-linecap: round;
+  stroke-dasharray: 113.1; stroke-dashoffset: calc(113.1 * (1 - var(--hold))); }
+#dogam.closing .home { opacity: 0; transition: opacity .6s; }

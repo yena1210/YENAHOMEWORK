@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>오늘 밤의 그림자 동화</title>
+    <style>
+      html, body {
+        margin: 0;
+        height: 100%;
+        background: #000;
+        overflow: hidden;
+        overscroll-behavior: none;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      #stage {
+        position: fixed;
+        inset: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      /* 16:9 레터박스 */
+      #stage canvas {
+        width: min(100vw, calc(100vh * 16 / 9)) !important;
+        height: min(100vh, calc(100vw * 9 / 16)) !important;
+      }
+      /* 동화 글·도감 글꼴: 본명조(Noto Serif KR, SIL OFL). 한글 완성형·영문·문장부호만 남겨 줄인 파일 (assets/fonts) */
+      @font-face {
+        font-family: "Noto Serif KR";
+        src: url("assets/fonts/NotoSerifKR-Regular.woff2") format("woff2");
+        font-weight: 400;
+        font-display: swap;
+      }
+      @font-face {
+        font-family: "Noto Serif KR";
+        src: url("assets/fonts/NotoSerifKR-Bold.woff2") format("woff2");
+        font-weight: 700;
+        font-display: swap;
+      }
+      /* 타이틀 글꼴: Cormorant Garamond(영문) + 고운바탕(한글 한 줄). 둘 다 SIL OFL, 쓰는 글자만 남김 */
+      @font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/CormorantGaramond-Medium.woff2") format("woff2"); font-weight: 500; }
+      @font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/CormorantGaramond-SemiBold.woff2") format("woff2"); font-weight: 600; }
+      @font-face { font-family: "Cormorant Garamond"; src: url("assets/fonts/CormorantGaramond-Italic.woff2") format("woff2"); font-weight: 400; font-style: italic; }
+      @font-face { font-family: "Gowun Batang"; src: url("assets/fonts/GowunBatang-Title.woff2") format("woff2"); }
+      @font-face {
+        font-family: "IM Fell English";
+        src: url("assets/fonts/IMFeENrm28P.ttf") format("truetype");
+        font-style: normal;
+      }
+      @font-face {
+        font-family: "IM Fell English";
+        src: url("assets/fonts/IMFeENit28P.ttf") format("truetype");
+        font-style: italic;
+      }
+      /* 타이틀 화면 글자: 16:9 화면 위에 겹침 */
+      #title {
+        position: fixed;
+        left: 50%; top: 50%;
+        width: min(100vw, calc(100vh * 16 / 9));
+        height: min(100vh, calc(100vw * 9 / 16));
+        transform: translate(-50%, -50%);
+        opacity: 0;
+        color: #f3e8d0;
+        --u: min(1vw, calc(100vh * 16 / 9 / 100));
+      }
+      #title h1 {
+        position: absolute; left: 6.8%; top: 10.5%;
+        margin: 0; text-align: left; white-space: nowrap;
+        font: 500 calc(var(--u) * 5.6)/1 "Cormorant Garamond", serif;
+        letter-spacing: .01em;
+        text-shadow: 0 0 .35em rgba(242, 194, 122, .2), 0 .04em .08em rgba(5, 8, 20, .7);
+      }
+      #title h2 {
+        position: absolute; left: 7.2%; top: 21.2%;
+        margin: 0; text-align: left;
+        font: italic 400 calc(var(--u) * 2)/1 "Cormorant Garamond", serif;
+        letter-spacing: .14em;
+        color: #d8ccb2;
+        text-shadow: 0 .05em .1em rgba(5, 8, 20, .6);
+      }
+      #title .ko {
+        position: absolute; left: 7.25%; top: 27.2%; margin: 0;
+        font: 400 calc(var(--u) * 1.45)/1 "Gowun Batang", "Noto Serif KR", serif;
+        letter-spacing: .2em; color: #e4d8bd;
+        text-shadow: 0 .05em .12em rgba(5, 8, 20, .7);
+      }
+      #menu {
+        position: absolute; left: 7.2%; top: 35%;
+        margin: 0; padding: 0; list-style: none; text-align: left;
+        font: 500 calc(var(--u) * 1.9)/1.75 "Cormorant Garamond", serif;
+        letter-spacing: .1em;
+      }
+      #menu li { cursor: pointer; color: rgba(243, 232, 208, .5); transition: color .3s, text-shadow .3s; text-shadow: 0 0 .5em rgba(8, 12, 28, .9), 0 0 1.2em rgba(8, 12, 28, .7); }
+      #menu li.on { color: #fbf3e2; text-shadow: 0 0 .6em rgba(242, 194, 122, calc(var(--palm, 0) * .6)), 0 0 1.2em rgba(8, 12, 28, .8); }
+      #toast {
+        position: fixed; left: 0; right: 0; bottom: 9vh; text-align: center;
+        font: 18px/1.6 "Noto Serif KR", serif; letter-spacing: .1em; color: #e9dfc8;
+        opacity: 0; pointer-events: none;
+      }
+      #toast.show { animation: toast 3.2s ease forwards; }
+      @keyframes toast { 0% { opacity: 0 } 15% { opacity: 1 } 75% { opacity: 1 } 100% { opacity: 0 } }
+      /* 자막: 작고 차분하게. 그림자 위에서는 밝게, 종이 위에서는 어둡게 (difference 합성) */
+      #caption {
+        position: fixed; left: 0; right: 0; bottom: 7.5vh;
+        text-align: center; pointer-events: none;
+        font: 400 min(1.25vw, 2.25vh)/1.6 "Noto Serif KR", serif;
+        letter-spacing: .16em; color: #f2f2f2;
+        mix-blend-mode: difference;
+        opacity: 0; transition: opacity 1.2s;
+      }
+      #caption.show { opacity: 1; }
+      /* 이름 입력: 자막 자리에 놓인 투명한 진짜 입력창 (한글 조합 그대로) */
+      #nameInput {
+        position: fixed; left: 50%; bottom: 7.5vh; transform: translateX(-50%);
+        width: 40vw; text-align: center; background: transparent; border: 0; outline: 0;
+        font: 700 min(1.25vw, 2.25vh)/1.6 "Noto Serif KR", serif; letter-spacing: .16em;
+        color: #f2f2f2; mix-blend-mode: difference; caret-color: #f2f2f2;
+        opacity: 0; pointer-events: none; transition: opacity .6s;
+      }
+      #nameInput.on { opacity: 1; pointer-events: auto; }
+      #nameInput::placeholder { color: rgba(242, 242, 242, .55); font-weight: 400; }
+      /* 동화 속에서 친구 이름: 액자 아래 크림 띠 위에 */
+      #nameInput.inbook { position: absolute; bottom: auto; transform: none;
+        font-size: calc(var(--u) * 1.6); font-family: "Noto Serif KR", serif; color: #2f2318; caret-color: #2f2318; mix-blend-mode: normal; pointer-events: auto;
+        text-shadow: 0 0 .5em rgba(250, 244, 228, .95), 0 0 1.1em rgba(250, 244, 228, .75); }
+      #nameInput.inbook::placeholder { color: rgba(58, 44, 34, .5); }
+      /* 학습 모드 패널 (?train에서만) */
+      #train { position: fixed; right: 12px; top: 12px; width: 300px; max-height: 92vh; overflow: auto; padding: 12px 14px;
+        background: rgba(20, 20, 24, .86); color: #eee; font: 13px/1.5 "Noto Serif KR", serif; border-radius: 8px; z-index: 20; }
+      #train h3 { margin: 0 0 6px; font-size: 15px; }
+      #train p { margin: 0 0 8px; color: #bbb; }
+      #train .list { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+      #train button { font: inherit; padding: 4px 8px; border: 1px solid #555; background: #2a2a30; color: #eee; border-radius: 5px; cursor: pointer; }
+      #train button.has::after { content: " " attr(data-n); color: #f2c27a; }
+      #train .now { margin: 6px 0 10px; color: #f2c27a; min-height: 1.5em; }
+      /* 동화 글: 액자 아래 크림 띠 위 (16:9 화면 기준) */
+      #book {
+        position: fixed; left: 50%; top: 50%; pointer-events: none;
+        width: min(100vw, calc(100vh * 16 / 9)); height: min(100vh, calc(100vw * 9 / 16));
+        transform: translate(-50%, -50%);
+        --u: min(1vw, calc(100vh * 16 / 9 / 100));
+      }
+      /* 동화 글: 액자 아래 크림 띠 위 (16:9 화면 기준). config.story.floatText면 그림 속 빈 자리 (C.js가 위치를 정함) */
+      #storyText {
+        position: absolute; left: 8%; right: 8%; top: 85.9%; height: 8.2%;
+        display: flex; align-items: center; justify-content: center; flex-direction: column; text-align: center;
+        font: 400 calc(var(--u) * 1.5)/1.45 "Noto Serif KR", serif; letter-spacing: .06em; color: #3a2c22;
+        opacity: 0; transition: opacity .9s;
+      }
+      #storyText.show { opacity: 1; }
+      #storyText.title { font-size: calc(var(--u) * 1.9); letter-spacing: .14em; }
+      #storyText .tx { display: block; }
+      /* 별 조각이 액자 모퉁이로 날아감 */
+      .star-fly { position: absolute; width: calc(var(--u) * 2.4); height: calc(var(--u) * 2.4); margin: calc(var(--u) * -1.2) 0 0 calc(var(--u) * -1.2);
+        border-radius: 50%; pointer-events: none;
+        background: radial-gradient(circle, rgba(255,252,235,1) 0%, rgba(255,236,170,.85) 22%, rgba(255,214,130,0) 70%);
+        transition: left 1.3s cubic-bezier(.5,0,.3,1), top 1.3s cubic-bezier(.6,-.4,.4,1), transform 1.3s, opacity .6s 1.6s; }
+      .star-fly.go { left: 96.6% !important; top: 5.9% !important; transform: scale(.55); opacity: 0; }
+      #storyText small { font-size: .72em; color: #6b5848; letter-spacing: .1em; }
+      /* (floatText) 그림 속 글 */
+      #storyText.float { right: auto; font-size: calc(var(--u) * 1.7); line-height: 1.75; align-items: flex-start; text-align: left;
+        text-shadow: 0 0 .5em rgba(250, 244, 228, .95), 0 0 1.1em rgba(250, 244, 228, .75), 0 0 2em rgba(250, 244, 228, .5); }
+      #storyText.float .ln { display: block; white-space: nowrap; }
+      #storyText.float.a-right { align-items: flex-end; text-align: right; }
+      #storyText.float.a-left .ln:nth-child(2) { margin-left: .9em; }
+      #storyText.float.a-right .ln:nth-child(2) { margin-right: .9em; }
+      #storyText.float.dark { color: #f6eedb; text-shadow: 0 0 .5em rgba(20, 24, 40, .9), 0 0 1.2em rgba(20, 24, 40, .7); }
+      #storyText.float.title { font-size: calc(var(--u) * 2.7); font-weight: 700; }
+      #storyText.float small { display: block; margin-top: .5em; white-space: nowrap; }
+      .notice {
+        position: fixed;
+        left: 0; right: 0; top: 5vh;   /* 위쪽: 아래 자막(힌트)과 겹치지 않게 */
+        text-align: center;
+        font: 18px/1.6 "Noto Serif KR", "AppleMyungjo", serif;
+        letter-spacing: .08em;
+        color: #8a8a8a;
+      }
+    </style>
+    <link rel="stylesheet" href="src/dogam.css" />
+    <script src="lib/p5.min.js"></script>
+  </head>
+  <body>
+    <main id="stage"></main>
+    <div id="title">
+      <h1>Shadow Theater</h1>
+      <h2>dream on paper</h2>
+      <p class="ko">오늘 밤의 그림자 동화</p>
+      <ul id="menu">
+        <li data-id="begin">Begin</li>
+        <li data-id="book">Shadow Book</li>
+        <li data-id="bye">Goodnight</li>
+      </ul>
+    </div>
+    <div id="toast"></div>
+    <div id="caption"></div>
+    <div id="book"><div id="storyText"></div></div>
+    <div id="dogam"></div>
+    <input id="nameInput" type="text" autocomplete="off" spellcheck="false" aria-label="이름" placeholder="이름을 지어 주세요" />
+    <script type="module" src="src/main.js"></script>
+  </body>
+</html>
