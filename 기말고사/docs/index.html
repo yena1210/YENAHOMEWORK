@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>오늘 밤의 그림자 동화 · Documentation</title>
+<style>
+@font-face { font-family: 'Gowun'; src: url(../assets/fonts/GowunBatang-Title.woff2) format('woff2'); }
+@font-face { font-family: 'Noto'; src: url(../assets/fonts/NotoSerifKR-Regular.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Noto'; src: url(../assets/fonts/NotoSerifKR-Bold.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Corm'; src: url(../assets/fonts/CormorantGaramond-Italic.woff2) format('woff2'); }
+:root { --bg: #f3ead6; --paper: #fbf6ea; --ink: #3b2b1f; --ink2: #7a6552; --line: #ddd0b4; --green: #2f4a3a; --red: #a5493a; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.85 'Noto', serif; word-break: keep-all; }
+main { max-width: 1040px; margin: 0 auto; padding: 0 20px 96px; }
+header { padding: 88px 0 40px; border-bottom: 1px solid var(--line); }
+.en { font-family: 'Corm', serif; font-size: 20px; color: var(--ink2); letter-spacing: .04em; }
+h1 { font-family: 'Gowun', serif; font-weight: 400; font-size: clamp(34px, 6vw, 56px); line-height: 1.25; margin: 6px 0 18px; }
+.lead { font-size: 19px; max-width: 720px; margin: 0; }
+.links { margin-top: 26px; display: flex; gap: 12px; flex-wrap: wrap; }
+.links a { color: var(--paper); background: var(--green); padding: 8px 18px; border-radius: 999px; text-decoration: none; font-size: 15px; }
+.links a.ghost { background: none; color: var(--green); border: 1px solid var(--green); }
+section { padding: 64px 0 8px; }
+h2 { font-family: 'Gowun', serif; font-weight: 400; font-size: 30px; margin: 0 0 6px; }
+h2 small { display: block; font-family: 'Corm', serif; font-size: 17px; color: var(--ink2); letter-spacing: .05em; }
+h3 { font-size: 18px; margin: 36px 0 8px; }
+p { margin: 10px 0; }
+.mute { color: var(--ink2); }
+figure { margin: 22px 0; }
+figure img { width: 100%; display: block; border-radius: 4px; box-shadow: 0 6px 18px rgba(60, 40, 20, .14); }
+figcaption { font-size: 14px; color: var(--ink2); margin-top: 8px; }
+.grid { display: grid; gap: 18px; grid-template-columns: repeat(2, 1fr); }
+.grid.three { grid-template-columns: repeat(3, 1fr); }
+.grid figure { margin: 0; }
+.cards { display: grid; gap: 14px; grid-template-columns: repeat(3, 1fr); margin-top: 18px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; }
+.card b { display: block; font-size: 17px; margin-bottom: 4px; }
+.card p { margin: 0; font-size: 15px; color: var(--ink2); }
+.flow { counter-reset: n; list-style: none; padding: 0; margin: 0; }
+.flow > li { counter-increment: n; display: grid; grid-template-columns: 1fr 1.25fr; gap: 26px; align-items: center; padding: 26px 0; border-bottom: 1px solid var(--line); }
+.flow > li:last-child { border: 0; }
+.flow h3 { margin: 0 0 6px; }
+.flow h3::before { content: counter(n, decimal-leading-zero) '  '; color: var(--red); font-family: 'Corm', serif; }
+.flow figure { margin: 0; }
+table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 14px 0 6px; }
+th, td { text-align: left; vertical-align: top; padding: 11px 12px; border-bottom: 1px solid var(--line); }
+th { font-weight: 700; color: var(--ink2); font-size: 13px; letter-spacing: .04em; }
+td:first-child { width: 30%; }
+td:nth-child(2) { width: 34%; color: var(--ink2); }
+.tag { display: inline-block; font-size: 12px; padding: 1px 8px; border-radius: 999px; background: #e6dcc4; color: var(--ink2); margin-left: 4px; }
+.quote { border-left: 3px solid var(--green); padding: 4px 0 4px 18px; margin: 18px 0; font-size: 17px; }
+footer { border-top: 1px solid var(--line); margin-top: 72px; padding-top: 22px; font-size: 14px; color: var(--ink2); }
+footer a { color: var(--green); }
+@media (max-width: 760px) {
+  .grid, .grid.three, .cards { grid-template-columns: 1fr; }
+  .flow > li { grid-template-columns: 1fr; gap: 12px; }
+  td:first-child, td:nth-child(2) { width: auto; }
+  table, tbody, tr, td { display: block; } thead { display: none; }
+  tr { border-bottom: 1px solid var(--line); padding: 8px 0; } td { border: 0; padding: 4px 0; }
+}
+</style>
+</head>
+<body>
+<main>
+
+<header>
+  <div class="en">Shadow Theater · dream on paper</div>
+  <h1>오늘 밤의 그림자 동화</h1>
+  <p class="lead">아이가 손 그림자로 동물을 만들면, 그 동물이 주인공인 그림책 동화가 열리는 웹앱입니다. 잠들기 전 15분을 '보는 시간'에서 '함께 만드는 시간'으로 바꿉니다.</p>
+  <div class="links">
+    <a href="../index.html" target="_top">웹앱 열기</a>
+    <a class="ghost" href="../index.html?demo" target="_top">시연 모드 (?demo)</a>
+  </div>
+</header>
+
+<section>
+  <h2>컨셉<small>Concept</small></h2>
+  <p>짧은 영상은 아이를 '보는 사람'으로 만듭니다. 이 앱에서 아이는 <b>그림자를 발명하는 사람</b>이 되고, 부모는 자막을 소리 내어 읽고 책장을 넘기는 <b>이야기꾼</b>이 됩니다. 이야기는 하룻밤에 한 편으로 끝나고, 마지막에는 화면이 스스로 어두워지며 "잘 자요"로 꺼집니다.</p>
+  <p>Robin Sloan의 글 "A web app can be a home-cooked meal"처럼, 익명의 다수가 아니라 <b>한 가족을 위해 지은 작은 앱</b>입니다.</p>
+  <div class="cards">
+    <div class="card"><b>1 · 흑백 그림자</b><p>빛이 비치는 종이 위에 손이 검은 그림자로. 한 모양을 버티면 동물로 태어납니다.</p></div>
+    <div class="card"><b>2 · 실루엣 극</b><p>첫 쪽은 하늘에만 색이 있는 그림자 극. 손바닥을 펴면 손 자리부터 물감이 번집니다.</p></div>
+    <div class="card"><b>3 · 수채 그림책</b><p>오린 종이 인형 같은 동물이 수채 그림책 속을 걷고, 손 놀이로 이야기에 참여합니다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>대상과 맥락<small>Who &amp; When</small></h2>
+  <p class="quote">고등학교 선생님인 부모와 다섯 살 딸, 둘만의 잠들기 전 15분.</p>
+  <div class="grid">
+    <div>
+      <h3>부모 · 고등학교 선생님</h3>
+      <p>낮에는 수업, 저녁에는 채점과 수업 준비로 지쳐 있습니다. 아이에게 휴대폰을 쥐여 주고 싶지 않지만, 매일 밤 새 이야기를 지어낼 힘은 없습니다. 이 앱에서는 <b>자막을 읽어 주고, 친구 이름을 지어 주고, 책장을 넘깁니다.</b> 키보드는 부모만 씁니다.</p>
+    </div>
+    <div>
+      <h3>아이 · 다섯 살</h3>
+      <p>글을 아직 다 읽지 못하고, 손가락을 마음대로 접는 것도 서툽니다. 그래서 조작은 <b>손 하나</b>로, 실패나 점수 없이, 어떤 손 모양이든 가장 가까운 동물로 태어나게 했습니다. 설명하는 UI 대신 짧은 자막 힌트만 둡니다.</p>
+    </div>
+  </div>
+  <h3>장소와 시간</h3>
+  <p>매일 밤 9시, 불을 끈 아이 방. 노트북 화면이나 미니 빔으로 벽에 띄우고, 노트북 내장 웹캠으로 손을 읽습니다. 아이는 졸리고 부모는 피곤하니 <b>화면은 차분하게, 소리는 작게</b>. 카메라 영상과 손 관절은 브라우저 안에서만 쓰고 어디에도 보내지 않습니다.</p>
+</section>
+
+<section>
+  <h2>하룻밤의 흐름<small>One Night, about 6 minutes</small></h2>
+  <ol class="flow">
+    <li><div><h3>타이틀</h3><p>오린 색종이 무대 위의 메뉴. 손바닥을 1초 보이면 고른 메뉴가 실행됩니다. (키보드 ↑↓ Enter도 됨)</p></div>
+      <figure><img src="img/title.jpg" alt="타이틀 화면" loading="lazy"></figure></li>
+    <li><div><h3>손 그림자 → 동물 탄생</h3><p>흑백 종이 위에 손이 그대로 그림자로 비칩니다. 한 모양을 3초 버티면 손 관절 21개로 모양을 가려, 그 모양의 동물 실루엣으로 녹듯이 바뀝니다. 부모가 이름을 지어 줍니다.</p></div>
+      <figure><img src="img/hand.jpg" alt="흑백 손 그림자" loading="lazy"></figure></li>
+    <li><div><h3>그림자 극 → 색 번짐</h3><p>첫 쪽은 하늘에만 색이 있는 실루엣. 아이가 손바닥을 펴면 그 자리부터 수채 물감이 번져 그림책이 됩니다.</p></div>
+      <div class="grid"><figure><img src="img/sil.jpg" alt="실루엣 첫 쪽" loading="lazy"></figure><figure><img src="img/bloom.jpg" alt="색이 번지는 첫 쪽" loading="lazy"></figure></div></li>
+    <li><div><h3>친구 만들기 (선택)</h3><p>"손으로 친구 그림자를 만들어 볼까요?" 책 위에 손 그림자를 비추면 친구가 태어납니다. 기다리거나 건너뛰면 주인공 혼자 떠나는 이야기가 됩니다.</p></div>
+      <div class="grid"><figure><img src="img/join.jpg" alt="친구 그림자 만들기" loading="lazy"></figure><figure><img src="img/friend.jpg" alt="친구가 태어남" loading="lazy"></figure></div></li>
+    <li><div><h3>동화와 손 놀이</h3><p>부모가 자막을 읽고, 손을 옆으로 넘기면 다음 장. 쪽마다 손 놀이가 하나씩 켜집니다: 두 갈래 길, 인사할까 숨을까, 어둠 속 등불, 안개 문지르기, 먹구름 흔들기, 이글루 쌓기…</p></div>
+      <div class="grid"><figure><img src="img/choice.jpg" alt="인사할까 숨을까" loading="lazy"><figcaption>주먹 = 숨기 · 손바닥 = 인사</figcaption></figure><figure><img src="img/lamp.jpg" alt="어둠 속 등불" loading="lazy"><figcaption>손바닥이 등불이 되어 숨은 친구를 찾음</figcaption></figure></div></li>
+    <li><div><h3>갈림길, 그리고 잘 자</h3><p>이야기 중간의 갈림길과 손 놀이를 지나, 마지막 쪽에서 손을 위에서 아래로 한 번 내리면 이불이 덮이며 화면이 어두워지고 "잘 자, ○○야."</p></div>
+      <div class="grid"><figure><img src="img/fork.jpg" alt="두 갈래 길" loading="lazy"><figcaption>두 갈래 길: 고른 길로 이야기가 달라짐</figcaption></figure><figure><img src="img/storm.jpg" alt="먹구름" loading="lazy"><figcaption>먹구름: 손을 좌우로 흔들어 바람을</figcaption></figure></div></li>
+    <li><div><h3>그림자 도감</h3><p>오늘의 동물이 카드 한 장으로 실립니다. 옆으로 넘기면 다음 카드, 두 손을 모으면 그 동화를 다시. 손을 쭉 내려 덮으면 "잘 자요" 뒤 처음 화면으로 돌아갑니다.</p></div>
+      <figure><img src="img/cards.jpg" alt="도감 카드" loading="lazy"></figure></li>
+  </ol>
+</section>
+
+<section>
+  <h2>매번 다른 동화<small>Variety</small></h2>
+  <p>줄거리 × 장소 12곳 × 동물 24종 × 성격 5가지 × 갈림길로 매일 밤 새로 짜입니다. 같은 손 모양이면 늘 같은 동물이 태어나 아이가 예측하며 놀 수 있습니다.</p>
+  <figure><img src="img/b2.jpg" alt="손 모양 18가지와 동물" loading="lazy"><figcaption>손 모양 18가지 → 동물 그림자 → 그림책 속 동물</figcaption></figure>
+  <figure><img src="img/b1.jpg" alt="배경 12곳" loading="lazy"><figcaption>6개 세계 · 12개 장소. CC0·퍼블릭 도메인 사진을 오려 수채 그림처럼 처리해 겹쳤습니다.</figcaption></figure>
+  <figure><img src="img/b4.jpg" alt="이야기 다양성" loading="lazy"><figcaption>쪽마다 다른 손 놀이 (실제 화면)</figcaption></figure>
+  <figure><img src="img/b3.jpg" alt="동물 24종" loading="lazy"><figcaption>동물 24종: 흰 종이를 오려 붙인 콜라주처럼</figcaption></figure>
+</section>
+
+<section>
+  <h2>피드백과 관찰, 그리고 디벨롭<small>Feedback → Develop</small></h2>
+  <p>실제 웹캠 앞에서 처음부터 끝까지 시연해 보며 걸리는 곳을 적고, 하나씩 고쳤습니다. 교수님 피드백("지나치게 장식적인 것은 피할 것")도 함께 반영했습니다.</p>
+
+  <h3>손 인식과 손짓</h3>
+  <table>
+    <thead><tr><th>관찰</th><th>원인</th><th>디벨롭</th></tr></thead>
+    <tbody>
+      <tr><td>쓰다듬는 손짓이 애매해 아이가 따라 하기 어려움</td><td>'쓰다듬기'는 손 모양이 정해져 있지 않음</td><td>펴진 손바닥을 동물 위에 올리기로 바꾸고, 0.5초마다 하트가 피어남</td></tr>
+      <tr><td>매번 거북이·강아지·토끼·펭귄만 나옴</td><td>비슷한 손 모양을 확률로 골라 몇 마리에 몰림</td><td>규칙으로 딱 정함: 손 모양 18가지 = 동물 18마리 (손 방향·엄지로 한 번 더 나눔)</td></tr>
+      <tr><td>손을 대지 않았는데 책장이 혼자 빨리 넘어감</td><td>두 손이 바뀌어 잡히거나 손이 순간이동한 것을 넘기기로 셈</td><td>가장 가까운 손만 따라가고, 흐름 없는 큰 점프는 버림</td></tr>
+      <tr><td>책장 넘기기가 잘 안 되고, 어떻게 하는지 힌트가 없음</td><td>기준이 엄격하고 안내가 없음</td><td>거리 20% → 14%, 시간 0.45초 → 0.6초. 자막 아래 "손을 옆으로 쓱 넘기면…" 안내, 두 번 넘기면 사라짐</td></tr>
+      <tr><td>잠들 때 손을 두 번 내려야 어두워짐</td><td>내린 거리를 모두 모아야 끝남</td><td>한 번 분명하게 내리면 나머지는 1.5초 동안 저절로 덮임</td></tr>
+      <tr><td>도감을 덮으려 손을 내렸는데 동화가 다시 시작됨</td><td>내려오던 두 손이 '두 손 모으기'로 잡힘</td><td>다시 보기는 두 손을 모은 채 가만히 있을 때만</td></tr>
+    </tbody>
+  </table>
+
+  <h3>그림과 움직임</h3>
+  <div class="grid">
+    <figure><img src="img/rim.jpg" alt="종이 인형 동물" loading="lazy"><figcaption>사진을 늘리고 비틀던 움직임 → 오린 종이 인형 + 10fps 스톱모션</figcaption></figure>
+    <figure><img src="img/igloo.jpg" alt="이글루 반짝이" loading="lazy"><figcaption>흰 눈 위에서 안 보이던 반짝이 → 금빛 고리, 동물과 떨어진 자리</figcaption></figure>
+  </div>
+  <table>
+    <thead><tr><th>관찰</th><th>원인</th><th>디벨롭</th></tr></thead>
+    <tbody>
+      <tr><td>동물 움직임이 지글지글 어색함</td><td>사진을 마음대로 늘이고 휘게 함</td><td>사진은 그대로 두고 통째로만 움직이는 종이 인형 방식, 흰 종이 테두리. 토끼는 폴짝폴짝</td></tr>
+      <tr><td>글과 그림이 따로 놂 (들장미라는데 데이지, 별이 있다는데 안 보임, 무지개는 글에만)</td><td>글과 배경을 따로 만듦</td><td>글을 화면에 보이는 것에 맞춤. 별은 하늘의 빈 곳에만 금빛으로 또렷하게</td></tr>
+      <tr><td>안개가 배경보다 늦게 생김, 보물 상자가 열려도 그림이 그대로</td><td>놀이 준비가 그림보다 한 박자 늦음</td><td>배경과 함께 나타나게. 같은 사진에서 뚜껑을 세운 '열린 상자'</td></tr>
+      <tr><td>풀 윗부분이 직선으로 잘려 보임, 언덕 왼쪽 넝쿨이 어색함</td><td>잘린 사진 조각, 글에 없는 장식</td><td>잘린 조각 제거, 가장자리 부드럽게. 넝쿨 삭제</td></tr>
+      <tr><td>어둠 속 등불 쪽이 밝았다가 어두워짐</td><td>쪽이 열린 뒤 0.8초에 걸쳐 어두워짐</td><td>처음부터 어둡게</td></tr>
+    </tbody>
+  </table>
+
+  <h3>이야기와 도감</h3>
+  <table>
+    <thead><tr><th>관찰</th><th>원인</th><th>디벨롭</th></tr></thead>
+    <tbody>
+      <tr><td>아이가 매번 친구를 만들고 싶지는 않을 것</td><td>친구 만들기가 필수</td><td>10초 기다리면 혼자 떠나는 이야기 (혼자용 줄거리 5개)</td></tr>
+      <tr><td>이야기가 비슷하게 느껴짐</td><td>'도와주기' 위주</td><td>여행, 모험, 그림자 괴물, 친구 구하기 줄거리. 두 갈래 길에서 고른 길로 이야기가 달라짐</td></tr>
+      <tr><td>펼친 책 도감에서 넘김이 자주 씹힘</td><td>쪽 종류가 많고 넘기는 동안 입력을 막음</td><td>카드 한 줄로 단순화. 트레이딩 카드 조판</td></tr>
+      <tr><td>카드를 뒤집으면 앞면이 좌우 반전되어 비침</td><td>뒤집기 연출의 한계</td><td>뒤집기 기능 제거</td></tr>
+      <tr><td>도감을 덮어도 처음 화면으로 안 돌아감</td><td>키를 눌러야 돌아감</td><td>"잘 자요" 뒤 저절로 타이틀로</td></tr>
+    </tbody>
+  </table>
+
+  <h3>해 보고 뺀 것 <span class="tag">덜어내기</span></h3>
+  <table>
+    <tbody>
+      <tr><td>손 모양 견본 카드</td><td>화면이 복잡해지고 아이가 그림을 따라 하느라 손을 안 봄</td><td>"손으로 그림자를 만들어 볼까요?" 같은 짧은 자막 힌트만</td></tr>
+      <tr><td>목소리를 따라가는 노래방 자막</td><td>부모가 읽는 속도와 어긋나면 오히려 방해</td><td>뺌. 자막은 조용히 그대로</td></tr>
+      <tr><td>장식 요소 (타이틀 글자 애니메이션, 타로처럼 부채꼴 카드 등)</td><td>"지나치게 장식적"</td><td>정리하고 이야기 액자만 남김</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>만든 방법<small>How it's made</small></h2>
+  <div class="cards">
+    <div class="card"><b>기술</b><p>p5.js 2.3.3 (WebGL 셰이더 합성), ml5.js 1.4.0 HandPose. 빌드 없이 ES 모듈, 정적 페이지.</p></div>
+    <div class="card"><b>그림</b><p>형태는 코드 도형으로 그리지 않고 CC0·퍼블릭 도메인 사진을 오려 수채 처리. 다른 작가의 그림은 쓰지 않음.</p></div>
+    <div class="card"><b>개인정보</b><p>카메라 영상과 손 관절은 브라우저 안에서만. 도감은 이 브라우저에만 저장.</p></div>
+  </div>
+  <p class="mute" style="margin-top:18px">사진·글꼴·라이브러리 출처: <a href="../assets/CREDITS.md">assets/CREDITS.md</a></p>
+</section>
+
+<footer>오늘 밤의 그림자 동화 · Shadow Theater — 인터랙티브 디자인 기말 프로젝트 · <a href="../index.html" target="_top">웹앱 열기</a></footer>
+</main>
+</body>
+</html>
