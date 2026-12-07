@@ -14,6 +14,7 @@ import { traitsOf } from '../traits.js';
 import { pose, rigOf, G } from '../motion.js';
 import { Gesture, Tuck, swipeOf, swipeHand } from '../gesture.js';
 import { Input } from '../input.js';
+import { Ghost } from '../ghost.js';
 import { sfx, ambient, stopAmbient } from '../sound.js';
 
 const SH = 'src/shaders/';
@@ -219,6 +220,7 @@ export class SceneC {
     this.prevS = p.createFramebuffer({ ...opt, density: C.dpr * .5 });
     this.fbH = p.createFramebuffer({ ...opt, width: 960, height: 540, density: 1 });
     this.text = document.getElementById('storyText');
+    this.ghost = new Ghost(this.text.parentElement);   // 머뭇거리면 그림자 손이 먼저 해 보임
     this.page = Math.min(this.pages.length - 1, params.page || 0);
     this.t0 = -1;
     if (params.still) this.reveal = 1;
@@ -1008,11 +1010,44 @@ export class SceneC {
     if (!this.replay && this.friendBorn) addStory(this.friendBorn, this.story);
   }
 
+  // 그림자 손 시범: 이 쪽에서 할 손짓을 정하고, 한동안 진행이 없으면 반투명한 손이 해 보임
+  ghostStep(dt) {
+    const pg = this.pages[this.page], m = this.mode, md = this.modeOf(pg), v = this.view;
+    const scr = (x, y) => v ? [((x - W / 2) * v.z + v.cam.x + W / 2) / W, ((y - H / 2) * v.z + v.cam.y + H / 2) / H] : [x / W, y / H];
+    let kind = null, aim = null;
+    if (!this.done && this.turn === 0 && !params.still && this.text.classList.contains('show')) {
+      if (this.page === this.J && !this.bloom) kind = this.now - this.start > C.revealSec + 1 ? 'open' : null;
+      else if (pg.pro === 'friend') kind = null;                 // 친구 만들기는 손 모양 견본이 따로 있음
+      else if (pg.join && !this.jumped) kind = pg.act || 'raise';
+      else if (md && !m.done) {
+        kind = { choice: 'choice', blanket: 'blanket', storm: 'storm', fog: 'fog' }[md] || 'touch';
+        if (md === 'treasure' && m.tFound) kind = 'fistopen';
+        if (md === 'fork') aim = [.28, .5];
+        if (md === 'lamp' && m.targets) aim = m.targets.find((t, i) => !m.found.has(i)) || null;
+        const it = md === 'fireflies' ? (m.items || []).find((f) => !f.got) : md === 'bubbles' ? (m.items || []).find((b) => !b.pop) : null;
+        if (it) aim = scr(it.x, it.y);
+        if (md === 'stones' && m.stones && m.stones[m.k]) aim = scr(m.stones[m.k].x, m.stones[m.k].y);
+        if (md === 'igloo' && m.ig && m.ig.spot) aim = scr(...m.ig.spot);
+        if (md === 'treasure' && m.spot) aim = scr(m.spot.x, m.spot.y);
+        if (md === 'pat' && this.heroPat) aim = scr(this.heroPat.x, this.heroPat.y - this.heroPat.h * .6);
+      } else kind = 'turn';
+    }
+    if (!aim && kind !== 'turn') aim = [this.heroAt && this.heroAt[0] < .5 ? .7 : .3, .45];   // 주인공 반대쪽
+    // 진행이 생기면(하나 잡음, 이불 조금 등) 기다림을 다시 셈
+    const sig = [kind, m.count, m.found && m.found.size, Math.round((m.tuck || 0) * 5), Math.round((m.push || 0) * 5), m.k && m.k.fist != null ? '' : m.k].join();
+    if (sig !== this.gSig) { this.gSig = sig; this.gAt = this.now; }
+    const wait = kind === 'turn' ? C.ghostTurnWait * (handTurns < C.turnHintUntil ? 1 : 2) : C.ghostWait;
+    const on = kind && this.now - this.gAt > wait;
+    const dark = !!(pg.lamp || (pg.light === 'night' && !pg.blanket));   // 어두운 쪽은 빛 손
+    this.ghost.draw(on ? kind : null, this.now - this.gAt - wait, aim, dark, dt);
+  }
+
   // 다른 장면으로 갈 때 입력을 거둠
   dispose() {
     window.removeEventListener('keydown', this.onKey);
     this.p.canvas.removeEventListener('click', this.onClick);
     this.setText(false);
+    this.ghost.cv.remove();
   }
 
   setText(show) {
@@ -1197,6 +1232,7 @@ export class SceneC {
     if (this.done) this.fade = 1 - ease((T - this.doneAt - .8) / C.nightSec);
     if (this.done && T - this.doneAt > C.nightSec + 1.4 && !this.left && this.onDone) { this.left = true; this.onDone(); }
     this.handInput(dt);
+    this.ghostStep(dt);
     const pgm = this.pages[this.page];
     if (pgm.blanket && !this.mode.done && this.turn === 0) {
       if (this.mode.auto) this.mode.tuck += dt / (this.mode.auto === 'hand' ? C.tuckFinish : 3);
