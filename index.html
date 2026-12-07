@@ -4,8 +4,12 @@
     <meta charset="UTF-8" />
     <!-- 모바일 필수: 이 태그가 없으면 폰에서 PC용 화면처럼 축소되어 터치가 스크롤/확대로 해석됨 -->
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
-    <title>과제 모음</title>
+    <title>Interactive Archive</title>
     <style>
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Rg.woff2) format('woff2'); font-weight: 400; }
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Bd.woff2) format('woff2'); font-weight: 700; }
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Eb.woff2) format('woff2'); font-weight: 800; }
+      :root { --ink: #111; --paper: #fff; --line: 1.5px solid #111; --green: #19c24a; --pink: #f6c9ef; }
       /* 허브 페이지는 절대 스크롤/선택되지 않게 고정 (아이폰에서 터치가 페이지 스크롤로 새는 것 방지) */
       html, body {
         height: 100%;
@@ -15,61 +19,127 @@
         -webkit-user-select: none;
         user-select: none;
         -webkit-touch-callout: none;
-        font-family: sans-serif;
       }
-      /* 왼쪽 메뉴 */
-      #menu {
-        position: fixed;
-        top: 0;
-        left: 0;
-        width: 100px;
-        height: 100%;
-        padding: 20px;
-        box-sizing: border-box;
-        background: #fff;
-      }
-      #menu a {
-        display: block;
-        margin-bottom: 10px;
-        cursor: pointer;
-        color: blue;
-      }
-      /* iframe 영역: 메뉴(100px)를 뺀 나머지 화면 전체 */
-      #stage {
-        position: fixed;
-        top: 0;
-        right: 0;
-        bottom: 0;
-        left: 100px;
-        overflow: hidden;
-      }
-      #viewer {
-        display: block;
-        width: 100%;
-        height: 100%;
-        border: 0;
+      body { background: #0d0d0d; color: var(--ink); font: 13px/1.45 'Neo', 'Helvetica Neue', Arial, sans-serif; }
+      * { box-sizing: border-box; }
+      a { color: inherit; text-decoration: none; }
+
+      /* 바깥 검정 위에 흰 창 하나 */
+      #win { position: fixed; inset: 14px; background: var(--paper); border: var(--line); display: grid; grid-template-columns: 236px 1fr; grid-template-rows: 44px 1fr 30px; }
+
+      /* 위 막대: 로고 | 지금 보는 과제 | 새 창 */
+      #top { grid-column: 1 / -1; display: grid; grid-template-columns: 236px 1fr auto; border-bottom: var(--line); align-items: center; }
+      #logo { height: 100%; display: flex; align-items: center; padding: 0 14px; border-right: var(--line); font-weight: 800; font-size: 14px; letter-spacing: .02em; text-transform: uppercase; cursor: pointer; }
+      #now { text-align: center; font-size: 15px; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 12px; }
+      #open { height: 100%; display: flex; align-items: center; gap: 6px; padding: 0 16px; border-left: var(--line); font-size: 12px; white-space: nowrap; }
+      #open:hover { background: var(--ink); color: var(--paper); }
+
+      /* 왼쪽 목차 */
+      #menu { border-right: var(--line); display: flex; flex-direction: column; min-height: 0; }
+      #menu .h { padding: 10px 14px 8px; font-size: 11px; border-bottom: var(--line); display: flex; justify-content: space-between; }
+      #list { list-style: none; margin: 0; padding: 0; overflow: auto; }
+      #list li { border-bottom: 1px solid #111; cursor: pointer; padding: 10px 14px 11px; }
+      #list li:hover { background: #f2f2f2; }
+      #list .no { font-size: 11px; display: flex; justify-content: space-between; }
+      #list .t { display: block; font-size: 19px; font-weight: 800; line-height: 1.2; margin-top: 3px; letter-spacing: -.01em; }
+      #list .k { display: block; font-size: 11.5px; color: #555; margin-top: 2px; }
+      #list li.sub { padding: 7px 14px 8px 30px; }
+      #list li.sub .t { font-size: 14px; font-weight: 700; margin: 0; }
+      #list li.on { background: var(--ink); color: var(--paper); }
+      #list li.on .k { color: #bbb; }
+      #list li.on .no::after { content: '●'; color: var(--green); }
+      #info { margin-top: auto; border-top: var(--line); padding: 10px 14px 12px; font-size: 11px; }
+      #info .live { color: var(--green); font-weight: 700; }
+      #info .tip { margin-top: 8px; background: var(--pink); padding: 4px 6px; }
+
+      /* 과제 화면 */
+      #stage { position: relative; overflow: hidden; min-width: 0; }
+      #viewer { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
+
+      /* 아래 줄 */
+      #foot { grid-column: 1 / -1; border-top: var(--line); display: flex; justify-content: space-between; align-items: center; padding: 0 14px; font-size: 11px; }
+
+      /* 폰: 목차가 위로, 가로로 넘김 */
+      @media (max-width: 760px) {
+        #win { inset: 0; border: 0; grid-template-columns: minmax(0, 1fr); grid-template-rows: 40px auto 1fr 26px; }
+        #top { grid-template-columns: minmax(0, 1fr) auto; }
+        #now { display: none; }
+        #logo { padding: 0 12px; font-size: 12px; border-right: 0; }
+        #open { padding: 0 12px; }
+        #menu { border-right: 0; border-bottom: var(--line); }
+        #menu .h, #info { display: none; }
+        #list { display: flex; overflow-x: auto; scrollbar-width: none; }
+        #list::-webkit-scrollbar { display: none; }
+        #list li, #list li.sub { border-bottom: 0; border-right: 1px solid #111; padding: 7px 12px; white-space: nowrap; }
+        #list .t, #list li.sub .t { font-size: 14px; margin: 0; }
+        #list .k { display: none; }
       }
     </style>
   </head>
   <body>
-    <div id="menu">
-      <a onclick="loadHomework('Homework1')">Homework1</a>
-      <a onclick="loadHomework('Homework2')">Homework2</a>
-      <a onclick="loadHomework('중간과제')">중간과제</a>
-      <a onclick="loadHomework('기말고사')">기말고사</a>
-      <a onclick="loadHomework('기말고사/docs')">기말고사 문서</a>
-    </div>
+    <div id="win">
+      <header id="top">
+        <div id="logo" onclick="loadHomework(LIST[0].path)">Interactive Archive</div>
+        <div id="now"></div>
+        <a id="open" target="_blank" rel="noopener">새 창으로 ↗</a>
+      </header>
 
-    <div id="stage">
-      <!-- 처음 열었을 때 보여줄 과제 -->
-      <iframe id="viewer" src="Homework1/index.html" allow="camera; microphone; autoplay; fullscreen"></iframe>
+      <nav id="menu">
+        <div class="h"><span>과제 목록</span><span>2026</span></div>
+        <ul id="list"></ul>
+        <div id="info">
+          <div>인터랙티브 디자인</div>
+          <div class="live" id="live"></div>
+          <div class="tip">카메라를 쓰는 과제는 '새 창으로'에서 더 잘 돌아가요</div>
+        </div>
+      </nav>
+
+      <div id="stage">
+        <iframe id="viewer" allow="camera; microphone; autoplay; fullscreen"></iframe>
+      </div>
+
+      <footer id="foot"><span>© 2026 Interactive Design Archive</span><span id="count"></span></footer>
     </div>
 
     <script>
-      // 메뉴 클릭 시 iframe에 해당 폴더의 index.html을 불러옴
+      // 과제 목록 (번호, 이름, 한 줄 설명, 폴더)
+      const LIST = [
+        { no: '01', name: 'The Hour Weight Arrives', kind: 'Homework 1', path: 'Homework1' },
+        { no: '02', name: 'EMBER', kind: 'Homework 2', path: 'Homework2' },
+        { no: '03', name: 'You memo? I memo!', kind: '중간과제', path: '중간과제' },
+        { no: '04', name: '오늘 밤의 그림자 동화', kind: '기말고사 · 웹앱', path: '기말고사' },
+        { no: '', name: '문서 Documentation', kind: '', path: '기말고사/docs', sub: true },
+      ];
+
+      const list = document.getElementById('list');
+      LIST.forEach((h) => {
+        const li = document.createElement('li');
+        if (h.sub) li.className = 'sub';
+        li.dataset.path = h.path;
+        li.innerHTML = h.sub ? `<span class="t">↳ ${h.name}</span>`
+          : `<span class="no"><span>${h.no}</span></span><span class="t">${h.name}</span><span class="k">${h.kind}</span>`;
+        li.onclick = () => loadHomework(h.path);
+        list.appendChild(li);
+      });
+
+      // 메뉴 클릭 시 iframe에 해당 폴더의 index.html을 불러옴 (주소 뒤 #에 기억해서 새로고침해도 그대로)
       function loadHomework(folderName) {
-        document.getElementById("viewer").src = folderName + "/index.html?v=" + Date.now();
+        const h = LIST.find((x) => x.path === folderName) || LIST[0];
+        document.getElementById('viewer').src = h.path + '/index.html?v=' + Date.now();
+        document.getElementById('open').href = h.path + '/index.html';
+        document.getElementById('now').textContent = (h.sub ? '오늘 밤의 그림자 동화 — ' : h.kind + ' — ') + h.name;
+        document.getElementById('live').textContent = '지금 보는 것: ' + h.name;
+        const main = LIST.filter((x) => !x.sub);
+        const i = main.findIndex((x) => x.path === h.path.split('/')[0]);
+        document.getElementById('count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(main.length).padStart(2, '0')}`;
+        list.querySelectorAll('li').forEach((li) => li.classList.toggle('on', li.dataset.path === h.path));
+        const on = list.querySelector('li.on');
+        if (on) list.scrollTo({ left: on.offsetLeft - 12, behavior: 'smooth' });   // 폰: 고른 과제가 보이게
+        history.replaceState(null, '', '#' + encodeURIComponent(h.path));
       }
+
+      // 처음 열었을 때: 주소에 적힌 과제, 없으면 첫 과제
+      loadHomework(decodeURIComponent(location.hash.slice(1)) || LIST[0].path);
     </script>
   </body>
 </html>
