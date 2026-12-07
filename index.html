@@ -6,11 +6,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
     <title>Interactive Design Archive 2026</title>
     <style>
-      /* 영문: 아방가르드 계열 (TeX Gyre Adventor), 한글: 나눔스퀘어 네오 */
-      @font-face { font-family: 'Adv'; src: url(fonts/Adventor-regular.woff2) format('woff2'); font-weight: 400; }
-      @font-face { font-family: 'Adv'; src: url(fonts/Adventor-bold.woff2) format('woff2'); font-weight: 700; }
+      /* 글꼴: 나눔스퀘어 네오 */
       @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Rg.woff2) format('woff2'); font-weight: 400; }
-      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Eb.woff2) format('woff2'); font-weight: 700; }
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Bd.woff2) format('woff2'); font-weight: 700; }
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Eb.woff2) format('woff2'); font-weight: 800; }
       :root { --k: #0e0e0e; --w: #fff; --g: #7d7d7d; }
       /* 허브 페이지는 절대 스크롤/선택되지 않게 고정 (아이폰에서 터치가 페이지 스크롤로 새는 것 방지) */
       html, body {
@@ -22,7 +21,7 @@
         user-select: none;
         -webkit-touch-callout: none;
       }
-      body { background: var(--k); color: var(--k); font: 13px/1.35 'Adv', 'Neo', sans-serif; word-break: keep-all; }
+      body { background: var(--k); color: var(--k); font: 13px/1.35 'Neo', sans-serif; word-break: keep-all; }
       * { box-sizing: border-box; }
       a { color: inherit; text-decoration: none; cursor: pointer; }
 
@@ -32,13 +31,13 @@
       /* 옆구리: 위 로고, 과제 네 칸, 아래 정보 (검정 바탕, 고른 칸만 흰색) */
       #side { background: var(--k); color: var(--w); display: flex; flex-direction: column; min-height: 0; }
       #logo { padding: 18px 18px 20px; border-bottom: 1px solid #3a3a3a; cursor: pointer; }
-      #logo b { display: block; font-weight: 700; font-size: 25px; line-height: .98; letter-spacing: -.03em; text-transform: uppercase; }
+      #logo b { display: block; font-weight: 800; font-size: 25px; line-height: .98; letter-spacing: -.03em; text-transform: uppercase; }
       #logo .yr { display: inline-block; margin-top: 12px; background: var(--w); color: var(--k); font-weight: 700; font-size: 11px; letter-spacing: .12em; padding: 3px 7px 2px; }
       #items { flex: 1; display: flex; flex-direction: column; min-height: 0; }
       .item { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 12px 18px 15px; border-bottom: 1px solid #3a3a3a; cursor: pointer; min-height: 88px; transition: background .2s; }
       .item:hover { background: #1d1d1d; }
       .item .top { display: flex; justify-content: space-between; align-items: flex-start; }
-      .item .no { font-weight: 700; font-size: 34px; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+      .item .no { font-weight: 800; font-size: 34px; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
       .item .kind { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--g); margin-top: 3px; }
       .item .ttl { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
       .item .subs { display: flex; gap: 14px; margin-top: 7px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
@@ -57,7 +56,7 @@
       #head .t .k { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--g); }
       #head .t .k a { color: var(--g); }
       #head .t .k a.on { color: var(--k); }
-      #head .t h1 { margin: 3px 0 0; font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #head .t h1 { margin: 3px 0 0; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #head .go { display: flex; align-items: center; padding: 0 20px; background: var(--k); color: var(--w); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
       #head .go:hover { background: #333; }
       #stage { position: relative; overflow: hidden; min-height: 0; }
