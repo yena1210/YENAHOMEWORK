@@ -223,3 +223,4 @@
 - props/heart.webp: 스크립트로 생성 (make_quest_props.py heart), 외부 출처 없음
 - fonts/CormorantGaramond-*.woff2: Cormorant Garamond (Christian Thalmann), SIL OFL 1.1 — github.com/google/fonts/ofl/cormorantgaramond. 라틴 글자만 남김. 라이선스 OFL-CormorantGaramond.txt
 - fonts/GowunBatang-Title.woff2: 고운바탕 (류양희), SIL OFL 1.1 — github.com/google/fonts/ofl/gowunbatang. 타이틀에 쓰는 글자만 남김. 라이선스 OFL-GowunBatang.txt
+- fonts/NanumSquareNeo-Rg/Bd/Eb.woff2: 나눔스퀘어 네오 (네이버), SIL OFL 1.1 — hangeul.naver.com. 문서 페이지(docs/)에 씀. OTF를 woff2로 바꿈

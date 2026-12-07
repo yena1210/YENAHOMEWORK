@@ -6,9 +6,9 @@
 <title>오늘 밤의 그림자 동화 · Shadow Theater</title>
 <meta name="description" content="아이가 손 그림자로 동물을 만들면, 그 동물이 주인공인 그림책 동화가 열리는 잠자리 웹앱">
 <style>
-@font-face { font-family: 'Gowun'; src: url(../assets/fonts/GowunBatang-Title.woff2) format('woff2'); }
-@font-face { font-family: 'Noto'; src: url(../assets/fonts/NotoSerifKR-Regular.woff2) format('woff2'); font-weight: 400; }
-@font-face { font-family: 'Noto'; src: url(../assets/fonts/NotoSerifKR-Bold.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Neo'; src: url(../assets/fonts/NanumSquareNeo-Rg.woff2) format('woff2'); font-weight: 400; }
+@font-face { font-family: 'Neo'; src: url(../assets/fonts/NanumSquareNeo-Bd.woff2) format('woff2'); font-weight: 700; }
+@font-face { font-family: 'Neo'; src: url(../assets/fonts/NanumSquareNeo-Eb.woff2) format('woff2'); font-weight: 800; }
 @font-face { font-family: 'Fell'; src: url(../assets/fonts/IMFeENrm28P.ttf); }
 @font-face { font-family: 'FellI'; src: url(../assets/fonts/IMFeENit28P.ttf); }
 :root {
@@ -18,7 +18,7 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
 body {
-  margin: 0; color: var(--ink); font: 15.5px/1.85 'Noto', serif; word-break: keep-all;
+  margin: 0; color: var(--ink); font: 15.5px/1.85 'Neo', sans-serif; word-break: keep-all;
   background: linear-gradient(rgba(140, 124, 96, .62), rgba(140, 124, 96, .62)), url(../assets/processed/tex_crumple.webp) center / 900px; background-color: var(--kraft);
 }
 img { max-width: 100%; display: block; }
@@ -60,7 +60,7 @@ a { color: inherit; }
 .scene .a3 { left: 63%; bottom: 9%; width: 9%; }
 .title-card { position: absolute; left: 5%; top: 8%; padding: 18px 26px 16px; --bg: var(--cream); transform: rotate(-1.2deg); max-width: 54%; box-shadow: 4px 6px 0 rgba(40, 28, 16, .25); }
 .title-card .en { font-size: 17px; color: var(--ink2); }
-.title-card h1 { font-family: 'Gowun', serif; font-weight: 400; font-size: clamp(26px, 3.6vw, 44px); line-height: 1.2; margin: 2px 0 8px; }
+.title-card h1 { font-family: 'Neo', sans-serif; font-weight: 800; font-size: clamp(26px, 3.6vw, 44px); line-height: 1.2; margin: 2px 0 8px; }
 .title-card p { margin: 0; font-size: 14px; line-height: 1.7; }
 .tape { position: absolute; width: 86px; height: 24px; background: rgba(236, 224, 190, .72); top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
 /* 오른쪽 위 간판 */
@@ -69,7 +69,7 @@ a { color: inherit; }
 .sign::before { left: 30%; } .sign::after { right: 30%; }
 .sign .in { margin-top: 26px; padding: 14px 18px 12px; --bg: var(--teal); color: var(--cream); box-shadow: 4px 6px 0 rgba(20, 20, 10, .3); }
 .sign .in::after { content: ''; position: absolute; inset: 5px; border: 1.5px solid rgba(241, 232, 210, .7); border-radius: 3px; pointer-events: none; }
-.sign b { font-family: 'Gowun', serif; font-weight: 400; font-size: 17px; display: block; text-align: center; margin-bottom: 4px; }
+.sign b { font-family: 'Neo', sans-serif; font-weight: 800; font-size: 17px; display: block; text-align: center; margin-bottom: 4px; }
 .sign a { display: flex; justify-content: space-between; text-decoration: none; font-size: 14px; padding: 2px 4px; }
 .sign a span { background: var(--cream); color: var(--ink); border-radius: 2px; padding: 0 6px; font-size: 12px; line-height: 1.6; margin-top: 4px; height: 19px; }
 .sign a:hover { color: #fff; }
@@ -80,7 +80,7 @@ a { color: inherit; }
 section { padding: 56px 0 6px; scroll-margin-top: 10px; }
 .label { --bg: var(--cream); display: inline-block; padding: 4px 18px 3px; transform: rotate(-1deg); box-shadow: 3px 4px 0 rgba(40, 28, 16, .25); margin-bottom: 14px; }
 .label .en { font-size: 15px; color: var(--ink2); margin-left: 8px; }
-.label h2 { display: inline; font-family: 'Gowun', serif; font-weight: 400; font-size: 25px; margin: 0; }
+.label h2 { display: inline; font-family: 'Neo', sans-serif; font-weight: 800; font-size: 25px; margin: 0; }
 h3 { font-size: 17px; margin: 0 0 6px; }
 p { margin: 8px 0; }
 .lead { font-size: 17px; max-width: 760px; }
@@ -100,7 +100,7 @@ p { margin: 8px 0; }
 /* 종이 카드 */
 .card { --bg: var(--cream); padding: 18px 20px; }
 .card .k { font-family: 'FellI', serif; color: var(--red); font-size: 15px; }
-.card h3 { font-family: 'Gowun', serif; font-weight: 400; font-size: 20px; }
+.card h3 { font-family: 'Neo', sans-serif; font-weight: 800; font-size: 20px; }
 .card p, .card li { font-size: 14px; line-height: 1.75; }
 .card ul { margin: 8px 0 0; padding-left: 18px; color: var(--ink2); }
 .card.img { padding: 10px 10px 16px; }
@@ -120,7 +120,7 @@ p { margin: 8px 0; }
 .night .label { --bg: #e9dfc6; color: var(--ink); }
 .night p, .night li { color: #d8ceb4; }
 .night .feat { display: grid; grid-template-columns: 1.35fr 1fr; gap: 28px; align-items: center; }
-.night h3 { font-family: 'Gowun', serif; font-weight: 400; font-size: 25px; line-height: 1.4; color: #f1e8d2; }
+.night h3 { font-family: 'Neo', sans-serif; font-weight: 800; font-size: 25px; line-height: 1.4; color: #f1e8d2; }
 .night ul { padding-left: 18px; font-size: 14.5px; }
 
 /* 손짓 꼬리표 */
