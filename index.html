@@ -6,7 +6,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
     <title>Interactive Design Archive 2026</title>
     <style>
-      /* 글꼴: 나눔스퀘어 네오 */
+      /* 글꼴: 나눔스퀘어 네오 (큰 글자는 얇은 Light) */
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Lt.woff2) format('woff2'); font-weight: 300; }
       @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Rg.woff2) format('woff2'); font-weight: 400; }
       @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Bd.woff2) format('woff2'); font-weight: 700; }
       @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Eb.woff2) format('woff2'); font-weight: 800; }
@@ -31,15 +32,15 @@
       /* 옆구리: 위 로고, 과제 네 칸, 아래 정보 (검정 바탕, 고른 칸만 흰색) */
       #side { background: var(--k); color: var(--w); display: flex; flex-direction: column; min-height: 0; }
       #logo { padding: 18px 18px 20px; border-bottom: 1px solid #3a3a3a; cursor: pointer; }
-      #logo b { display: block; font-weight: 800; font-size: 25px; line-height: .98; letter-spacing: -.03em; text-transform: uppercase; }
+      #logo b { display: block; font-weight: 300; font-size: 34px; line-height: 1; letter-spacing: -.04em; }
       #logo .yr { display: inline-block; margin-top: 12px; background: var(--w); color: var(--k); font-weight: 700; font-size: 11px; letter-spacing: .12em; padding: 3px 7px 2px; }
       #items { flex: 1; display: flex; flex-direction: column; min-height: 0; }
       .item { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 12px 18px 15px; border-bottom: 1px solid #3a3a3a; cursor: pointer; min-height: 88px; transition: background .2s; }
       .item:hover { background: #1d1d1d; }
       .item .top { display: flex; justify-content: space-between; align-items: flex-start; }
-      .item .no { font-weight: 800; font-size: 34px; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+      .item .no { font-weight: 300; font-size: 40px; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
       .item .kind { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--g); margin-top: 3px; }
-      .item .ttl { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+      .item .ttl { font-size: 18px; font-weight: 400; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
       .item .subs { display: flex; gap: 14px; margin-top: 7px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
       .item .subs a { color: var(--g); }
       .item .subs a.on { color: inherit; border-bottom: 1.5px solid currentColor; }
@@ -56,7 +57,7 @@
       #head .t .k { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--g); }
       #head .t .k a { color: var(--g); }
       #head .t .k a.on { color: var(--k); }
-      #head .t h1 { margin: 3px 0 0; font-size: 26px; font-weight: 800; line-height: 1.1; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #head .t h1 { margin: 3px 0 0; font-size: 28px; font-weight: 300; line-height: 1.1; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
       #head .go { display: flex; align-items: center; padding: 0 20px; background: var(--k); color: var(--w); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
       #head .go:hover { background: #333; }
       #stage { position: relative; overflow: hidden; min-height: 0; }
@@ -66,13 +67,13 @@
       @media (max-width: 760px) {
         #win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
         #logo { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; }
-        #logo b { font-size: 15px; }
+        #logo b { font-size: 20px; }
         #logo b br { display: none; }
         #logo .yr { margin: 0; }
         #items { flex-direction: row; }
         .item { min-height: 0; padding: 8px 9px 9px; gap: 6px; border-bottom: 0; border-right: 1px solid #3a3a3a; }
         .item:last-child { border-right: 0; }
-        .item .no { font-size: 20px; }
+        .item .no { font-size: 24px; }
         .item .kind, .item .subs, #side .end { display: none; }
         .item .ttl { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
         #head .t { padding: 8px 12px; }
