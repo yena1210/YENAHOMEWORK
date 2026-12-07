@@ -23,6 +23,8 @@ export class Gesture {
   constructor() {
     this.hold = { raise: 0, open: 0, fist: 0, two: 0 };
     this.xs = [];          // 손목 x 기록 (흔들기)
+    this.ys = [];          // 가장 높은 손 y 기록 (번쩍 들기)
+    this.top = 1;
     this.fistAt = -9;
     this.now = 0;
   }
@@ -33,14 +35,26 @@ export class Gesture {
     const out = new Set();
     const hands = inp ? inp.visible(.5) : [];
     const h = hands.length ? inp.main : null;
-    if (!h || !h.kp) { this.xs = []; for (const k in this.hold) this.hold[k] = 0; return { acts: out, at: null }; }
+    if (!h || !h.kp) {
+      // 손을 높이 든 채 화면 위로 빠져나가도 '들기'
+      if (this.top < G.raiseY + .05 && this.ys.length) out.add('raise');
+      this.xs = []; this.ys = []; this.top = 1;
+      for (const k in this.hold) this.hold[k] = 0;
+      return { acts: out, at: null };
+    }
     const k = h.kp;
     const at = [(k[0][0] + k[9][0]) / 2, (k[0][1] + k[9][1]) / 2];
     const tick = (name, on, need) => {
       this.hold[name] = on ? this.hold[name] + dt : 0;
       if (this.hold[name] >= need) out.add(name);
     };
-    tick('raise', k[0][1] < G.raiseY, G.holdSec);
+    // 들기: 보이는 손 중 가장 높은 손바닥이 위쪽에 있거나, 아래에서 위로 번쩍 올렸으면
+    const top = Math.min(...hands.map((q) => (q.kp[0][1] + q.kp[9][1]) / 2));
+    this.top = top;
+    this.ys.push([now, top]);
+    while (this.ys.length && now - this.ys[0][0] > G.liftSec) this.ys.shift();
+    const lift = Math.max(...this.ys.map((q) => q[1])) - top > G.liftDist;
+    tick('raise', top < G.raiseY || lift, G.raiseHold);
     tick('open', open(k), G.holdSec);
     tick('fist', fist(k), G.fistSec);
     if (out.has('fist')) this.fistAt = now;

@@ -549,10 +549,12 @@ export class SceneC {
       if (ig.k >= n && T - ig.at[n - 1] > .6) this.playDone();
     }
     if (md === 'pat') {
-      // 손바닥을 활짝 편 채 주인공 위(넉넉하게)에 올려 두면: 0.5초마다 하트 하나, 네 개면 끝
+      // 손을 주인공 위(넉넉하게)에 올려 두면: 0.5초마다 하트 하나, 네 개면 끝
+      // 손바닥을 앞으로 기울이면 손가락이 짧아 보여 '펴짐'이 잘 안 잡혀서, 주먹만 아니면 됨. 손바닥이나 손끝 어디든 닿으면
       const h = this.heroPat;
-      const open = this.gest && this.gest.hold.open > .1;
-      const on = !!(open && hw && h && Math.abs(hw[0] - h.x) < h.w * .85 && hw[1] > h.y - h.h * 1.8 && hw[1] < h.y + 60);
+      const fist = this.gest && this.gest.hold.fist > .1;
+      const inside = (q) => h && Math.abs(q[0] - h.x) < h.w * P.reach && q[1] > h.y - h.h * P.above && q[1] < h.y + 140;
+      const on = !!(!fist && h && pts.some(inside));
       m.on = on;
       m.rub += ((on ? 1 : 0) - m.rub) * Math.min(1, dt * (on ? 5 : 2));   // 손이 닿아 있는 정도 (주인공 반응)
       if (on) {
