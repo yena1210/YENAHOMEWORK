@@ -63,23 +63,13 @@ a { color: inherit; }
 .title-card h1 { font-family: 'Neo', sans-serif; font-weight: 800; font-size: clamp(26px, 3.6vw, 44px); line-height: 1.2; margin: 2px 0 8px; }
 .title-card p { margin: 0; font-size: 14px; line-height: 1.7; }
 .tape { position: absolute; width: 86px; height: 24px; background: rgba(236, 224, 190, .72); top: -12px; left: 50%; transform: translateX(-50%) rotate(-3deg); box-shadow: 0 1px 2px rgba(0, 0, 0, .15); }
-/* 오른쪽 위 간판 */
-.sign { position: absolute; right: 4%; top: 0; width: 230px; transform: rotate(1.2deg); transform-origin: top center; }
-.sign::before, .sign::after { content: ''; position: absolute; top: 0; width: 3px; height: 28px; background: var(--ink); }
-.sign::before { left: 30%; } .sign::after { right: 30%; }
-.sign .in { margin-top: 26px; padding: 14px 18px 12px; --bg: var(--teal); color: var(--cream); box-shadow: 4px 6px 0 rgba(20, 20, 10, .3); }
-.sign .in::after { content: ''; position: absolute; inset: 5px; border: 1.5px solid rgba(241, 232, 210, .7); border-radius: 3px; pointer-events: none; }
-.sign b { font-family: 'Neo', sans-serif; font-weight: 800; font-size: 17px; display: block; text-align: center; margin-bottom: 4px; }
-.sign a { display: flex; justify-content: space-between; text-decoration: none; font-size: 14px; padding: 2px 4px; }
-.sign a span { background: var(--cream); color: var(--ink); border-radius: 2px; padding: 0 6px; font-size: 12px; line-height: 1.6; margin-top: 4px; height: 19px; }
-.sign a:hover { color: #fff; }
-.sign .foot { border-top: 1.5px solid rgba(241, 232, 210, .6); margin-top: 8px; padding-top: 6px; text-align: center; font-size: 12.5px; }
 
 /* 본문 */
 .content { padding: 10px 48px 30px; background: linear-gradient(rgba(246, 239, 222, .86), rgba(246, 239, 222, .86)), url(../assets/processed/tex_paper_fiber.webp) center / 700px; }
 section { padding: 56px 0 6px; scroll-margin-top: 10px; }
 .label { --bg: var(--cream); display: inline-block; padding: 4px 18px 3px; transform: rotate(-1deg); box-shadow: 3px 4px 0 rgba(40, 28, 16, .25); margin-bottom: 14px; }
 .label .en { font-size: 15px; color: var(--ink2); margin-left: 8px; }
+.label.sm { margin: 18px 0 4px; } .label.sm h2 { font-size: 19px; }
 .label h2 { display: inline; font-family: 'Neo', sans-serif; font-weight: 800; font-size: 25px; margin: 0; }
 h3 { font-size: 17px; margin: 0 0 6px; }
 p { margin: 8px 0; }
@@ -164,7 +154,6 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; background
   .scene .front { object-position: 30% center; }
   .scene .a1 { left: 6%; width: 28%; bottom: 8%; } .scene .a2 { left: 40%; width: 34%; bottom: 6%; } .scene .a3 { display: none; }
   .title-card { left: 16px; right: 16px; top: 18px; max-width: none; }
-  .sign { right: 16px; left: auto; top: auto; bottom: 30%; width: 210px; }
   .content { padding: 0 16px 20px; }
   .grid, .grid.three, .grid.four, .flow > li, .night .feat, .gest { grid-template-columns: 1fr; }
   .night { padding: 22px 16px; }
@@ -208,13 +197,6 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; background
     <h1>오늘 밤의 그림자 동화</h1>
     <p>아이가 손 그림자로 동물을 만들면, 그 동물이 주인공인 그림책 동화가 열립니다. 잠들기 전 15분을 '보는 시간'에서 '함께 만드는 시간'으로.</p>
   </div>
-  <div class="sign"><div class="in rough">
-    <b>오늘 밤 열어 보기</b>
-    <a href="../index.html" target="_top">웹앱 열기 <span>→</span></a>
-    <a href="../index.html?demo" target="_top">시연 모드 <span>→</span></a>
-    <a href="#feedback">디벨롭 기록 <span>→</span></a>
-    <div class="foot">노트북 + 웹캠 · 약 6분</div>
-  </div></div>
 </header>
 
 <div class="content">
@@ -322,17 +304,27 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; background
 
 <section id="feedback" class="fb">
   <div class="label rough"><h2>피드백과 관찰, 그리고 디벨롭</h2><span class="en">Feedback → Develop</span></div>
-  <p class="lead">실제 웹캠 앞에서 처음부터 끝까지 시연해 보며 걸리는 곳을 적고, 받은 피드백과 함께 하나씩 고쳤습니다.</p>
-  <div class="quote rough">받은 질문: "친구도 자연 발생하는 게 아니라, '친구를 그림자로 만들어 볼까?' 하는 시스템을 넣어도 좋지 않을까?"</div>
+  <p class="lead">받은 피드백을 교수님 피드백과 동료 피드백으로 나누어 정리하고, 실제 웹캠 앞에서 처음부터 끝까지 시연하며 관찰한 것을 아래 표에 함께 적었습니다.</p>
+
+  <div class="label sm rough" style="--bg:#e3ead9"><h2>교수님 피드백</h2><span class="en">Professor</span></div>
+  <div class="quote rough">"자막으로 '손을 드세요' 하는 건 아이에게 큰 힌트가 안 될 것 같다."</div>
+  <p>→ 다섯 살 아이는 글을 다 읽지 못합니다. 글자 대신, 아이가 머뭇거리면 <b>그림자 손이 먼저 손짓을 해 보이고</b> 아이는 따라 하기만 하면 됩니다. 자막은 부모가 읽어 주는 용도로 남겼습니다.</p>
+
+  <div class="label sm rough" style="--bg:#efe0cf;margin-top:30px"><h2>동료 피드백</h2><span class="en">Peers</span></div>
+  <div class="quote rough">"친구도 자연 발생하는 게 아니라, '친구를 그림자로 만들어 볼까?' 하는 시스템을 넣어도 좋지 않을까?"</div>
   <p>→ 둘째 쪽에서 "손으로 친구 그림자를 만들어 볼까요?" 하고 묻습니다. 아이가 책 위에 손 그림자를 비추고 잠깐 버티면 그 모양의 동물이 까만 그림자로 나타났다가 색을 입고, 부모가 친구 이름을 지어 줍니다. 만든 친구는 도감에도 실립니다. 주인공을 만들 때와 같은 손짓이라 새로 배울 것이 없고, 단짝까지 아이가 직접 발명합니다.</p>
-  <div class="quote rough">받은 피드백: "자막으로 '손을 드세요' 하는 건 아이에게 큰 힌트가 안 될 것 같다."</div>
-  <p>→ 글자 대신, 아이가 머뭇거리면 <b>그림자 손이 먼저 손짓을 해 보입니다</b>. 자막은 부모가 읽어 주는 용도로 남겼습니다.</p>
+  <div class="quote rough">"아이가 그림자 놀이 손 모양을 잘 모를 수 있으니, 포즈 견본 같은 힌트를 주면 좋겠다."</div>
+  <p>→ 처음에는 손 모양 견본 카드를 화면에 띄웠지만, 아이가 그림을 따라 하느라 자기 손 그림자를 보지 않았습니다. 견본은 빼고, 필요한 순간에만 그림자 손이 직접 해 보이는 방식으로 바꿨습니다.</p>
+  <div class="quote rough">"화면이 지나치게 장식적이다."</div>
+  <p>→ 타이틀 글자 애니메이션, 타로처럼 펼친 부채꼴 카드 같은 장식을 덜어 내고, 이야기 액자와 그림에 집중하도록 정리했습니다.</p>
+
+  <div class="label sm rough" style="margin-top:40px"><h2>직접 시연하며 관찰한 것</h2><span class="en">Observation</span></div>
 
   <h3>손 인식과 손짓</h3>
   <div class="sheet rough"><table>
     <thead><tr><th>관찰</th><th>원인</th><th>디벨롭</th></tr></thead>
     <tbody>
-      <tr><td>자막 힌트를 아이가 읽지 못함 (받은 피드백)</td><td>힌트가 글자뿐</td><td class="new">머뭇거리면 그림자 손이 손짓을 먼저 보여 줌</td></tr>
+      <tr><td>자막 힌트를 아이가 읽지 못함 (교수님 피드백)</td><td>힌트가 글자뿐</td><td class="new">머뭇거리면 그림자 손이 손짓을 먼저 보여 줌</td></tr>
       <tr><td>쓰다듬는 손짓이 애매해 따라 하기 어려움</td><td>'쓰다듬기'는 손 모양이 정해져 있지 않음</td><td>펴진 손바닥을 동물 위에 올리기, 0.5초마다 하트</td></tr>
       <tr><td>매번 거북이·강아지·토끼·펭귄만 나옴</td><td>비슷한 손 모양을 확률로 골라 몇 마리에 몰림</td><td>규칙으로 딱 정함: 손 모양 18가지 = 동물 18마리</td></tr>
       <tr><td>손을 대지 않았는데 책장이 혼자 넘어감</td><td>두 손이 바뀌어 잡히거나 손이 순간이동</td><td>가장 가까운 손만 따라가고, 흐름 없는 점프는 버림</td></tr>
@@ -362,7 +354,7 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; background
   <div class="sheet rough"><table>
     <thead><tr><th>관찰</th><th>원인</th><th>디벨롭</th></tr></thead>
     <tbody>
-      <tr><td>친구가 저절로 나옴 (받은 질문)</td><td>아이가 만드는 것은 주인공 하나뿐</td><td class="new">친구도 손 그림자로 직접 만들기, 도감에도 실림</td></tr>
+      <tr><td>친구가 저절로 나옴 (동료 피드백)</td><td>아이가 만드는 것은 주인공 하나뿐</td><td class="new">친구도 손 그림자로 직접 만들기, 도감에도 실림</td></tr>
       <tr><td>매번 친구를 만들고 싶지는 않을 것</td><td>친구 만들기가 필수</td><td>10초 기다리면 혼자 떠나는 이야기 (줄거리 5개)</td></tr>
       <tr><td>이야기가 비슷하게 느껴짐</td><td>'도와주기' 위주</td><td>여행·모험·그림자 괴물·친구 구하기, 갈림길로 갈라짐</td></tr>
       <tr><td>펼친 책 도감에서 넘김이 자주 씹힘</td><td>쪽 종류가 많고 넘기는 동안 입력을 막음</td><td>카드 한 줄로 단순화, 트레이딩 카드 조판</td></tr>
@@ -374,9 +366,9 @@ code { font-family: ui-monospace, Menlo, monospace; font-size: .86em; background
   <h3>해 보고 뺀 것 <span class="chip">덜어내기</span></h3>
   <div class="sheet rough"><table>
     <tbody>
-      <tr><td>손 모양 견본 카드</td><td>아이가 그림을 따라 하느라 손을 안 봄</td><td>필요한 순간에만 그림자 손 시범으로</td></tr>
+      <tr><td>손 모양 견본 카드 (동료 피드백)</td><td>아이가 그림을 따라 하느라 손을 안 봄</td><td>필요한 순간에만 그림자 손 시범으로</td></tr>
       <tr><td>목소리를 따라가는 노래방 자막</td><td>부모가 읽는 속도와 어긋나 방해</td><td>뺌. 자막은 조용히 그대로</td></tr>
-      <tr><td>장식 요소 (글자 애니메이션, 부채꼴 카드)</td><td>화면이 복잡해져 이야기에 집중 어려움</td><td>정리하고 이야기 액자만 남김</td></tr>
+      <tr><td>장식 요소: 글자 애니메이션, 부채꼴 카드 (동료 피드백)</td><td>화면이 복잡해져 이야기에 집중 어려움</td><td>정리하고 이야기 액자만 남김</td></tr>
     </tbody>
   </table></div>
 </section>
