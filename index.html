@@ -6,10 +6,12 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1, user-scalable=no" />
     <title>Interactive Design Archive 2026</title>
     <style>
-      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Lt.woff2) format('woff2'); font-weight: 300; }
+      /* 영문: 아방가르드 계열 (TeX Gyre Adventor), 한글: 나눔스퀘어 네오 */
+      @font-face { font-family: 'Adv'; src: url(fonts/Adventor-regular.woff2) format('woff2'); font-weight: 400; }
+      @font-face { font-family: 'Adv'; src: url(fonts/Adventor-bold.woff2) format('woff2'); font-weight: 700; }
       @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Rg.woff2) format('woff2'); font-weight: 400; }
-      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Bd.woff2) format('woff2'); font-weight: 700; }
-      :root { --ink: #111; --gray: #8f8f8f; --line: 1px solid #111; }
+      @font-face { font-family: 'Neo'; src: url(기말고사/assets/fonts/NanumSquareNeo-Eb.woff2) format('woff2'); font-weight: 700; }
+      :root { --k: #0e0e0e; --w: #fff; --g: #7d7d7d; }
       /* 허브 페이지는 절대 스크롤/선택되지 않게 고정 (아이폰에서 터치가 페이지 스크롤로 새는 것 방지) */
       html, body {
         height: 100%;
@@ -20,64 +22,82 @@
         user-select: none;
         -webkit-touch-callout: none;
       }
-      body { background: #fff; color: var(--ink); font: 13px/1.4 'Neo', 'Helvetica Neue', Arial, sans-serif; word-break: keep-all; }
+      body { background: var(--k); color: var(--k); font: 13px/1.35 'Adv', 'Neo', sans-serif; word-break: keep-all; }
       * { box-sizing: border-box; }
       a { color: inherit; text-decoration: none; cursor: pointer; }
 
-      /* 위: 과제 목록표 네 칸 | 그 아래 한 줄 | 과제 화면 */
-      #win { position: fixed; inset: 0; display: grid; grid-template-rows: auto auto 1fr; }
+      /* 왼쪽 검정 옆구리 | 오른쪽 흰 과제 화면 */
+      #win { position: fixed; inset: 0; display: grid; grid-template-columns: 290px 1fr; }
 
-      /* 목록표: 칸마다 번호 · 종류 · 제목. 고른 칸은 검정 */
-      #index { display: grid; grid-template-columns: repeat(4, 1fr); border-bottom: var(--line); }
-      .cell { display: flex; flex-direction: column; justify-content: space-between; gap: 18px; padding: 10px 14px 12px; border-right: var(--line); cursor: pointer; min-width: 0; }
-      .cell:last-child { border-right: 0; }
-      .cell:hover { background: #f0f0f0; }
-      .cell .meta { display: flex; justify-content: space-between; font-size: 11px; color: var(--gray); }
-      .cell .meta b { font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
-      .cell .ttl { font-size: 18px; font-weight: 700; line-height: 1.2; letter-spacing: -.015em; text-wrap: balance; }
-      .cell .subs { display: flex; gap: 12px; margin-top: 6px; font-size: 11.5px; }
-      .cell .subs a { color: var(--gray); }
-      .cell .subs a.on { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
-      .cell.on { background: var(--ink); color: #fff; }
-      .cell.on .meta, .cell.on .meta b { color: #9a9a9a; }
-      .cell.on .subs a { color: #9a9a9a; }
-      .cell.on .subs a.on { color: #fff; }
+      /* 옆구리: 위 로고, 과제 네 칸, 아래 정보 (검정 바탕, 고른 칸만 흰색) */
+      #side { background: var(--k); color: var(--w); display: flex; flex-direction: column; min-height: 0; }
+      #logo { padding: 18px 18px 20px; border-bottom: 1px solid #3a3a3a; cursor: pointer; }
+      #logo b { display: block; font-weight: 700; font-size: 25px; line-height: .98; letter-spacing: -.03em; text-transform: uppercase; }
+      #logo .yr { display: inline-block; margin-top: 12px; background: var(--w); color: var(--k); font-weight: 700; font-size: 11px; letter-spacing: .12em; padding: 3px 7px 2px; }
+      #items { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+      .item { flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 12px; padding: 12px 18px 15px; border-bottom: 1px solid #3a3a3a; cursor: pointer; min-height: 88px; transition: background .2s; }
+      .item:hover { background: #1d1d1d; }
+      .item .top { display: flex; justify-content: space-between; align-items: flex-start; }
+      .item .no { font-weight: 700; font-size: 34px; line-height: .9; letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+      .item .kind { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--g); margin-top: 3px; }
+      .item .ttl { font-size: 17px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; text-wrap: balance; }
+      .item .subs { display: flex; gap: 14px; margin-top: 7px; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; }
+      .item .subs a { color: var(--g); }
+      .item .subs a.on { color: inherit; border-bottom: 1.5px solid currentColor; }
+      .item.on { background: var(--w); color: var(--k); }
+      .item.on .kind { color: #6a6a6a; }
+      .item.on .subs a { color: #8a8a8a; }
+      .item.on .subs a.on { color: var(--k); }
+      #side .end { padding: 11px 18px 13px; font-size: 10px; letter-spacing: .14em; text-transform: uppercase; display: flex; justify-content: space-between; color: var(--g); }
 
-      /* 한 줄: 아카이브 이름 | 지금 보는 것 | 새 창 */
-      #bar { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; border-bottom: var(--line); font-size: 11.5px; height: 30px; }
-      #bar > * { padding: 0 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-      #bar .name { letter-spacing: .02em; }
-      #bar .now { text-align: center; color: var(--gray); }
-      #bar .now b { font-weight: 700; color: var(--ink); }
-      #bar .go { justify-self: end; height: 100%; display: flex; align-items: center; border-left: var(--line); }
-      #bar .go:hover { background: var(--ink); color: #fff; }
-
+      /* 오른쪽: 흰 제목 띠 + 과제 화면 */
+      #main { background: var(--w); display: grid; grid-template-rows: auto 1fr; min-width: 0; min-height: 0; }
+      #head { display: flex; align-items: stretch; border-bottom: 3px solid var(--k); }
+      #head .t { flex: 1; min-width: 0; padding: 11px 18px 10px; }
+      #head .t .k { font-size: 10px; letter-spacing: .16em; text-transform: uppercase; color: var(--g); }
+      #head .t .k a { color: var(--g); }
+      #head .t .k a.on { color: var(--k); }
+      #head .t h1 { margin: 3px 0 0; font-size: 26px; font-weight: 700; line-height: 1.1; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #head .go { display: flex; align-items: center; padding: 0 20px; background: var(--k); color: var(--w); font-size: 11px; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; }
+      #head .go:hover { background: #333; }
       #stage { position: relative; overflow: hidden; min-height: 0; }
       #viewer { display: block; width: 100%; height: 100%; border: 0; background: #fff; }
 
-      /* 폰: 제목을 줄이고, 가운데 '지금 보는 것'은 뺌 */
+      /* 폰: 옆구리가 위로 (로고 한 줄 + 네 칸 가로) */
       @media (max-width: 760px) {
-        .cell { padding: 7px 8px 8px; gap: 8px; }
-        .cell .meta span:last-child { display: none; }
-        .cell .ttl { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-        .cell .subs { display: none; }
-        #bar { grid-template-columns: 1fr auto; }
-        #bar .now { display: none; }
-        #bar > * { padding: 0 10px; }
+        #win { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
+        #logo { display: flex; align-items: center; justify-content: space-between; padding: 9px 12px; }
+        #logo b { font-size: 15px; }
+        #logo b br { display: none; }
+        #logo .yr { margin: 0; }
+        #items { flex-direction: row; }
+        .item { min-height: 0; padding: 8px 9px 9px; gap: 6px; border-bottom: 0; border-right: 1px solid #3a3a3a; }
+        .item:last-child { border-right: 0; }
+        .item .no { font-size: 20px; }
+        .item .kind, .item .subs, #side .end { display: none; }
+        .item .ttl { font-size: 11.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+        #head .t { padding: 8px 12px; }
+        #head .t h1 { font-size: 17px; }
+        #head .go { padding: 0 12px; font-size: 10px; }
       }
     </style>
   </head>
   <body>
     <div id="win">
-      <nav id="index"></nav>
-      <div id="bar">
-        <span class="name">Interactive Design Archive, 2026</span>
-        <span class="now" id="now"></span>
-        <a class="go" id="open" target="_blank" rel="noopener">새 창으로 열기 ↗</a>
-      </div>
-      <div id="stage">
-        <iframe id="viewer" allow="camera; microphone; autoplay; fullscreen"></iframe>
-      </div>
+      <aside id="side">
+        <div id="logo" onclick="loadHomework(LIST[0].path)"><b>Interactive <br>Design <br>Archive</b><span class="yr">2026</span></div>
+        <div id="items"></div>
+        <div class="end"><span>Homework Index</span><span id="count"></span></div>
+      </aside>
+      <section id="main">
+        <header id="head">
+          <div class="t"><div class="k" id="kind"></div><h1 id="title"></h1></div>
+          <a class="go" id="open" target="_blank" rel="noopener">Open ↗</a>
+        </header>
+        <div id="stage">
+          <iframe id="viewer" allow="camera; microphone; autoplay; fullscreen"></iframe>
+        </div>
+      </section>
     </div>
 
     <script>
@@ -86,29 +106,33 @@
         { kind: 'Homework 1', name: 'The Hour Weight Arrives', path: 'Homework1' },
         { kind: 'Homework 2', name: 'EMBER', path: 'Homework2' },
         { kind: 'Midterm', name: 'You memo? I memo!', path: '중간과제' },
-        { kind: 'Final', name: '오늘 밤의 그림자 동화', path: '기말고사', subs: [['기말고사', '웹앱'], ['기말고사/docs', 'Documentation']] },
+        { kind: 'Final', name: '오늘 밤의 그림자 동화', path: '기말고사', subs: [['기말고사', 'Web App'], ['기말고사/docs', 'Documentation']] },
       ];
 
-      const index = document.getElementById('index');
+      const items = document.getElementById('items');
       LIST.forEach((h, i) => {
         const d = document.createElement('div');
-        d.className = 'cell';
+        d.className = 'item';
         d.dataset.path = h.path;
         const subs = h.subs ? `<div class="subs">${h.subs.map(([p, t]) => `<a data-p="${p}">${t}</a>`).join('')}</div>` : '';
-        d.innerHTML = `<div class="meta"><b>${String(i + 1).padStart(2, '0')}</b><span>${h.kind}</span></div><div><div class="ttl">${h.name}</div>${subs}</div>`;
+        d.innerHTML = `<div class="top"><span class="no">${String(i + 1).padStart(2, '0')}</span><span class="kind">${h.kind}</span></div><div><div class="ttl">${h.name}</div>${subs}</div>`;
         d.onclick = (e) => loadHomework(e.target.dataset.p || h.path);
-        index.appendChild(d);
+        items.appendChild(d);
       });
 
       // 메뉴 클릭 시 iframe에 해당 폴더의 index.html을 불러옴 (주소 뒤 #에 기억해서 새로고침해도 그대로)
       function loadHomework(folderName) {
         const path = folderName === '기말고사/docs' ? folderName : (LIST.find((x) => x.path === folderName) || LIST[0]).path;
-        const h = LIST.find((x) => x.path === path.split('/')[0]);
+        const i = LIST.findIndex((x) => x.path === path.split('/')[0]), h = LIST[i];
         document.getElementById('viewer').src = path + '/index.html?v=' + Date.now();
         document.getElementById('open').href = path + '/index.html';
-        document.getElementById('now').innerHTML = `${h.kind} — <b>${h.name}</b>${path.endsWith('docs') ? ' — Documentation' : ''}`;
-        document.querySelectorAll('.cell').forEach((d) => d.classList.toggle('on', d.dataset.path === h.path));
+        document.getElementById('title').textContent = h.name;
+        document.getElementById('kind').innerHTML = `${String(i + 1).padStart(2, '0')} — ${h.kind}` +
+          (h.subs ? ' — ' + h.subs.map(([p, t]) => `<a data-p="${p}" class="${p === path ? 'on' : ''}">${t}</a>`).join(' / ') : '');
+        document.querySelectorAll('#kind a').forEach((a) => (a.onclick = () => loadHomework(a.dataset.p)));
+        document.querySelectorAll('.item').forEach((d) => d.classList.toggle('on', d.dataset.path === h.path));
         document.querySelectorAll('.subs a').forEach((a) => a.classList.toggle('on', a.dataset.p === path));
+        document.getElementById('count').textContent = `${String(i + 1).padStart(2, '0')} / ${String(LIST.length).padStart(2, '0')}`;
         history.replaceState(null, '', '#' + encodeURIComponent(path));
       }
 
